@@ -68,13 +68,17 @@ export function lesson(q, picked) {
 
 const Svg = ({ d, className }) => <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><path d={d} /></svg>;
 
+// where the user is (screen, question, answers), so a refresh lands in the same place
+const SESSION_KEY = 'ghabooli.session';
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || {}; } catch { return {}; } })();
+
 export default function App() {
-  const [run, setRun] = useState(null); // { mode, qs, i, answers, timed }
-  const [left, setLeft] = useState(0);
-  const [done, setDone] = useState(false);
-  const [fixed, setFixed] = useState(false); // re-answered correctly in the retry step
+  const [run, setRun] = useState(saved.run ?? null); // { mode, qs, i, answers, timed }
+  const [left, setLeft] = useState(saved.left ?? 0);
+  const [done, setDone] = useState(saved.done ?? false);
+  const [fixed, setFixed] = useState(saved.fixed ?? false); // re-answered correctly in the retry step
   const [miss, setMiss] = useState(loadMiss);
-  const [view, setView] = useState('home'); // 'home' | 'road' when no run is active
+  const [view, setView] = useState(saved.view ?? 'home'); // 'home' | 'road' when no run is active
   const [prog, setProg] = useState(loadRoad);
   const [driveFrom, setDriveFrom] = useState(null); // level the car drives from after a pass
 
@@ -83,6 +87,10 @@ export default function App() {
     setLeft(EXAM.minutes * 60);
     setDone(false);
   };
+
+  useEffect(() => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ run, left, done, fixed, view }));
+  }, [run, left, done, fixed, view]);
 
   useEffect(() => {
     if (!run?.timed || done) return;
@@ -227,7 +235,14 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
   const answered = picked != null;
   const firstOpt = useRef(null), latest = useRef(null);
   useEffect(() => { firstOpt.current?.focus({ preventScroll: true }); }, []);
-  useEffect(() => { if (steps.length) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [steps.length]);
+  // the lesson takes the options' place, after a short beat to show which one was right
+  const [swap, setSwap] = useState(false);
+  useEffect(() => {
+    if (!answered) return setSwap(false);
+    const t = setTimeout(() => setSwap(true), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550);
+    return () => clearTimeout(t);
+  }, [answered]);
+  useEffect(() => { if (swap) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [swap]);
 
   const state = (i) => !answered ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
   const label = (o) => (q.kind === 'rule' ? o : o.name_fa);
@@ -243,7 +258,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
         {q.kind === 'pick-name' && <div className="plate"><img src={img(q.sign)} alt="تابلوی این سؤال" /></div>}
       </div>
       <div className="q-body">
-      <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
+      {!swap && <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
         {q.opts.map((o, i) => (
           <li key={i}>
             <button ref={i === 0 ? firstOpt : null} className={`opt ${state(i)}`} disabled={answered}
@@ -257,8 +272,8 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
             </button>
           </li>
         ))}
-      </ul>
-      {answered && (
+      </ul>}
+      {swap && (
         <section className={`why ${picked === q.answer ? '' : 'bad'}`} aria-live="polite">
           {steps.map((st, k) => (
             <div key={k} ref={k === 0 ? latest : null} className={`step ${st.t}`} style={{ animationDelay: `${k * 60}ms` }}>
