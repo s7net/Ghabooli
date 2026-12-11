@@ -317,8 +317,8 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .rm-stop.now .rm-pad { animation: rm-pulse 1.4s ease-in-out infinite; }
 .rm-stop.sel .rm-pad, .rm-stop:focus-visible .rm-pad { stroke: #ffb300; stroke-width: 6; }
 @keyframes rm-pulse { 50% { r: 25px; } }
-.rm-lock { fill: #23262c; stroke: #23262c; stroke-width: 3; stroke-linejoin: round; }
-.rm-lock { fill-rule: nonzero; }
+.rm-name { font: 800 12px Vazirmatn, sans-serif; text-anchor: middle; fill: #23262c; paint-order: stroke; stroke: #ffffffd9; stroke-width: 4px; stroke-linejoin: round; }
+.rm-lockbg { fill: #23262c; }
 .rm-stars { font-size: 15px; text-anchor: middle; fill: #0000003d; letter-spacing: 1px; }
 .rm-stars .on { fill: #ffb300; }
 .rm-lic-title { font: 800 12px Vazirmatn, sans-serif; fill: #ffd23f; text-anchor: middle; }

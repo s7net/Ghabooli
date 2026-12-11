@@ -158,10 +158,10 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           <g transform={`translate(${fin.x} ${fin.y}) rotate(${fin.deg})`}><rect x="-31" y="-9" width="62" height="18" fill="url(#rm-check)" /></g>
 
           {levels.map((lv, i) => lv.k === 0 && i > 0 && (() => {
-            const p = roadAt(pts, i + .5);
+            const p = roadAt(pts, i + .2);
             return <g key={`t${i}`} className="rm-topic"><rect x={p.x - 78} y={p.y - 13} width="156" height="26" rx="13" /><text x={p.x} y={p.y + 5}>{lv.topic.name}</text></g>;
           })())}
-          {(() => { const p = roadAt(pts, .5); return <g className="rm-topic"><rect x={p.x - 78} y={p.y - 13} width="156" height="26" rx="13" /><text x={p.x} y={p.y + 5}>{levels[0].topic.name}</text></g>; })()}
+          {(() => { const p = roadAt(pts, .2); return <g className="rm-topic"><rect x={p.x - 78} y={p.y - 13} width="156" height="26" rx="13" /><text x={p.x} y={p.y + 5}>{levels[0].topic.name}</text></g>; })()}
 
           {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
 
@@ -177,9 +177,11 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
                 <text x={p.x} y={p.y + 7} className="rm-num">{fa(i + 1)}</text>
                 <g transform={`translate(${sx} ${p.y - 16})`}>
                   <rect x="-29" y="-29" width="58" height="58" rx="14" className="rm-plate" />
-                  <image href={iconUrl(lv.icon)} x="-23" y="-23" width="46" height="46" opacity={lockedL ? .35 : 1} />
-                  {lockedL && <path d="M-8 -1 h16 v12 h-16z M-5 -1 v-4 a5 5 0 0 1 10 0 v4" className="rm-lock" />}
-                  <text y="45" className="rm-stars">{[0, 1, 2].map((k) => <tspan key={k} className={k < s ? 'on' : ''}>★</tspan>)}</text>
+                  <image href={iconUrl(lv.icon)} x="-23" y="-23" width="46" height="46" opacity={lockedL ? .45 : 1} />
+                  <text y="46" className="rm-name">{lv.name}</text>
+                  {lockedL
+                    ? <g transform="translate(0 62)"><circle r="10" className="rm-lockbg" /><rect x="-4.5" y="-1" width="9" height="7" rx="1.5" fill="#ffd23f" /><path d="M-2.8 -1 v-2.3 a2.8 2.8 0 0 1 5.6 0 v2.3" fill="none" stroke="#ffd23f" strokeWidth="1.8" /></g>
+                    : <text y="68" className="rm-stars">{[0, 1, 2].map((k) => <tspan key={k} className={k < s ? 'on' : ''}>★</tspan>)}</text>}
                 </g>
               </g>
             );
@@ -211,8 +213,8 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           <svg viewBox="0 0 24 24"><path d="M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6Z" /></svg>
         </md-icon-button>
         <div className="r3-info">
-          <small>{l.topic.name}</small>
-          <b>مرحله {fa(sel + 1)}، {fa(l.items.length)} سؤال</b>
+          <small>مرحله {fa(sel + 1)}، {fa(l.items.length)} سؤال</small>
+          <b>{l.name}</b>
           <span className="r3-stars" aria-label={`${fa(st)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < st ? 'on' : ''}>★</i>)}</span>
         </div>
         <md-icon-button aria-label="مرحله بعد" disabled={sel >= L - 1} onClick={() => pick(sel + 1)}>

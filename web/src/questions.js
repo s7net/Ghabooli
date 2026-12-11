@@ -54,16 +54,16 @@ export function buildSet(mode, signs, rules, miss = { signs: [], rules: [] }) {
 
 // ---------- learning road: topics split into short levels, easy → hard ----------
 const RULE_TOPICS = [
-  { name: 'گواهی‌نامه و مدارک', icon: 1168, signs: [1168, 4810, 1010], test: (a) => a <= 42 || a === 199 },
-  { name: 'تجهیزات و معاینه فنی', icon: 4458, signs: [4458, 3416, 1500], test: (a) => a <= 86 || a === 100 },
-  { name: 'تصادف و خرابی در راه', icon: 3100, signs: [3100, 3733, 3218], test: (a) => a <= 99 || (a >= 113 && a <= 115) },
-  { name: 'چراغ، علامت دست و مأمور', icon: 3416, signs: [3416, 3413, 1168, 4810], test: (a) => (a >= 101 && a <= 112) || (a >= 146 && a <= 151) },
-  { name: 'سرعت و خط عبور', icon: 1500, signs: [1500, 1540, 3220, 4820], test: (a) => (a >= 116 && a <= 131) || a === 174 },
-  { name: 'سبقت', icon: 1400, signs: [1400, 1410], test: (a) => a >= 132 && a <= 135 },
-  { name: 'حق تقدم', icon: 1013, signs: [1013, 1030, 1040, 1043], test: (a) => (a >= 136 && a <= 145) || a === 161 || a === 162 || (a >= 195 && a <= 197) },
-  { name: 'گردش و توقف', icon: 1200, signs: [1200, 1202, 4310], test: (a) => a >= 152 && a <= 164 },
-  { name: 'موتور و دوچرخه', icon: 1108, signs: [1108, 1107, 3510], test: (a) => (a >= 165 && a <= 173) || a === 194 },
-  { name: 'رفتار درست راننده', icon: 1010, signs: [1010, 4710, 4720], test: () => true },
+  { name: 'گواهی‌نامه و مدارک', short: 'گواهی‌نامه', icon: 1168, signs: [1168, 4810, 1010], test: (a) => a <= 42 || a === 199 },
+  { name: 'تجهیزات و معاینه فنی', short: 'معاینه فنی', icon: 4458, signs: [4458, 3416, 1500], test: (a) => a <= 86 || a === 100 },
+  { name: 'تصادف و خرابی در راه', short: 'تصادف', icon: 3100, signs: [3100, 3733, 3218], test: (a) => a <= 99 || (a >= 113 && a <= 115) },
+  { name: 'چراغ، علامت دست و مأمور', short: 'چراغ و مأمور', icon: 3416, signs: [3416, 3413, 1168, 4810], test: (a) => (a >= 101 && a <= 112) || (a >= 146 && a <= 151) },
+  { name: 'سرعت و خط عبور', short: 'سرعت', icon: 1500, signs: [1500, 1540, 3220, 4820], test: (a) => (a >= 116 && a <= 131) || a === 174 },
+  { name: 'سبقت', short: 'سبقت', icon: 1400, signs: [1400, 1410], test: (a) => a >= 132 && a <= 135 },
+  { name: 'حق تقدم', short: 'حق تقدم', icon: 1013, signs: [1013, 1030, 1040, 1043], test: (a) => (a >= 136 && a <= 145) || a === 161 || a === 162 || (a >= 195 && a <= 197) },
+  { name: 'گردش و توقف', short: 'گردش و توقف', icon: 1200, signs: [1200, 1202, 4310], test: (a) => a >= 152 && a <= 164 },
+  { name: 'موتور و دوچرخه', short: 'موتور', icon: 1108, signs: [1108, 1107, 3510], test: (a) => (a >= 165 && a <= 173) || a === 194 },
+  { name: 'رفتار درست راننده', short: 'رفتار راننده', icon: 1010, signs: [1010, 4710, 4720], test: () => true },
 ];
 const SIGN_TOPICS = [
   { name: 'تابلوهای اخطاری', cat: 'اخطاری', icon: 3510 },
@@ -84,13 +84,13 @@ export function buildRoad(signs, rules) {
   const topics = [];
   const ruleSets = RULE_TOPICS.map(() => []);
   for (const r of rules) ruleSets[RULE_TOPICS.findIndex((t) => t.test(r.ref))].push(r);
-  const ruleTopics = RULE_TOPICS.map((t, i) => ({ name: t.name, icon: t.icon, signs: t.signs, kind: 'rule', items: ruleSets[i].sort((a, b) => ease(a) - ease(b)) }))
+  const ruleTopics = RULE_TOPICS.map((t, i) => ({ name: t.name, base: t.short, icon: t.icon, signs: t.signs, kind: 'rule', items: ruleSets[i].sort((a, b) => ease(a) - ease(b)) }))
     .filter((t) => t.items.length);
-  // A sign category is ~100 signs; cut it into parts of ≤32 so sign stretches stay short.
+  // A sign category is ~100 signs; cut it into parts of ≤50 so sign stretches stay short.
   const signTopics = SIGN_TOPICS.flatMap((t) => {
     const all = signs.filter((s) => s.category === t.cat).sort((a, b) => a.code - b.code);
-    const parts = Math.ceil(all.length / 32), size = Math.ceil(all.length / parts);
-    return chunk(all, size).map((items, i) => ({ name: parts > 1 ? `${t.name} (${'۱۲۳۴۵'[i]})` : t.name, kind: 'sign', icon: t.icon, items }));
+    const parts = Math.ceil(all.length / 50), size = Math.ceil(all.length / parts);
+    return chunk(all, size).map((items, i) => ({ name: parts > 1 ? `${t.name} (${'۱۲۳۴۵'[i]})` : t.name, base: t.name.replace('تابلوهای ', 'تابلو '), kind: 'sign', icon: t.icon, items }));
   });
   // Alternate signs and rules so the road never runs one long stretch of the same thing.
   const order = [];
@@ -99,13 +99,19 @@ export function buildRoad(signs, rules) {
     if (ruleTopics[i]) order.push(ruleTopics[i]);
   }
   let n = 0;
+  const seen = {}; // levels per base name, for "حق تقدم ۲"-style names
   for (const t of order) {
-    topics.push({ ...t, levels: levelChunks(t.items, t.kind === 'rule' ? 5 : 8).map((items, k) => ({
+    const base = t.base;
+    const chunks = levelChunks(t.items, t.kind === 'rule' ? 10 : 16);
+    topics.push({ ...t, levels: chunks.map((items, k) => ({
       id: n++, items, kind: t.kind,
+      name: base, nth: (seen[base] = (seen[base] || 0) + 1),
       // the sign that marks this level on the road: its first sign, or one tied to the rule topic
       icon: t.kind === 'sign' ? items[0].code : t.signs[k % t.signs.length],
     })) });
   }
+  // Number a name only when that subject spans more than one level.
+  for (const l of topics.flatMap((t) => t.levels)) if (seen[l.name] > 1) l.name += ` ${l.nth.toLocaleString('fa-IR')}`;
   return topics;
 }
 
