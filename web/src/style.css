@@ -274,9 +274,11 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .dock md-filled-button { height: 52px; }
   .hero { margin: 0 -12px; padding-inline: 20px; }
   .home .lead { font-size: .98rem; }
-  .mode { padding: 12px; gap: 12px; border-radius: 24px; }
+  .mode { padding: 12px 10px; gap: 10px; border-radius: 24px; }
   .mode.primary { padding: 16px 12px; }
-  .mode .tile { width: 48px; height: 48px; border-radius: 14px; }
+  .mode .tile { width: 44px; height: 44px; border-radius: 14px; }
+  .mode b { font-size: .98rem; line-height: 1.5; }
+  .mode span { font-size: .8rem; }
 }
 /* short screens (small phones, landscape) */
 @media (max-height: 680px) {
@@ -371,7 +373,9 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .r3-actions md-filled-button { grid-column: auto; }
 .r3-actions md-outlined-button { height: 52px; --md-outlined-button-label-text-weight: 700; --md-outlined-button-label-text-color: var(--on-surface); --md-outlined-button-outline-color: var(--on-surface); }
 .r3-lock { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--on-surface-variant); font-size: .92rem; }
-.mode:not(.wide) { flex-direction: column; align-items: flex-start; gap: 10px; }
+/* every tile: icon on the start side, its words beside it */
+.mode > div:not(.tile) { min-width: 0; }
+.mode span { display: block; line-height: 1.6; }
 
 /* compact hero: small wheel, name and slogan side by side with it */
 .hero { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 16px; align-items: center; text-align: start; padding-bottom: 22px; border-radius: 0 0 36px 36px; }
