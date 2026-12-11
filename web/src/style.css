@@ -201,6 +201,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   background: linear-gradient(to top, var(--surface) 65%, transparent);
 }
 .dock-inner { max-width: 608px; margin: 0 auto; }
+.q-next { display: none; }
 .dock md-filled-button, .dock md-filled-tonal-button { width: 100%; height: 56px; font-size: 1rem; --md-filled-button-label-text-weight: 700; --md-filled-tonal-button-label-text-weight: 700; animation: reveal .4s var(--spring); }
 
 /* ---------- home ---------- */
@@ -302,6 +303,19 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .rm-svg { display: block; width: 100%; height: auto; }
 .rm-shoulder, .rm-edge, .rm-asphalt, .rm-dash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .rm-shoulder { stroke: #e3d5ab; stroke-width: 80; }
+.rm-roadshadow, .rm-shoulder-out, .rm-curb { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rm-roadshadow { stroke: #00000022; stroke-width: 86; }
+.rm-shoulder-out { stroke: #c4b183; stroke-width: 86; }
+.rm-curb { stroke: #e2483d; stroke-width: 66; stroke-dasharray: 10 10; }
+.rm-sky { pointer-events: none; }
+.rm-cloud { animation: rm-drift linear infinite alternate; }
+@keyframes rm-drift { to { translate: 180px 0; } }
+.rm-birds { animation: rm-fly linear infinite; }
+@keyframes rm-fly { from { translate: -260px 60px; } to { translate: 260px -60px; } }
+.rm-wing { animation: rm-flap .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes rm-flap { to { scale: 1 .35; } }
+.rm-lamp-glow { animation: rm-glow 3s ease-in-out infinite alternate; }
+@keyframes rm-glow { to { opacity: .55; } }
 .rm-edge { stroke: #ffffff; stroke-width: 64; }
 .rm-asphalt { stroke: #3b3f47; stroke-width: 58; }
 .rm-dash { stroke: #ffd23f; stroke-width: 4; stroke-dasharray: 16 14; }
@@ -331,7 +345,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .roadmap { background: #3d5a2a; }
   .rm-shoulder { stroke: #8f8262; }
 }
-@media (prefers-reduced-motion: reduce) { .rm-stop.now .rm-pad, .rm-licence { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rm-stop.now .rm-pad, .rm-licence, .rm-cloud, .rm-birds, .rm-wing, .rm-lamp-glow { animation: none; } }
 .r3-top {
   position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px; pointer-events: none;
@@ -353,6 +367,8 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .r3-stars { font-size: 1.4rem; }
 .r3-stars i.on { color: #ffb300; }
 .r3-card md-filled-button { grid-column: 1 / -1; height: 52px; --md-filled-button-label-text-weight: 800; }
+.r3-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.r3-actions md-outlined-button { height: 52px; --md-outlined-button-label-text-weight: 700; }
 .r3-lock { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--on-surface-variant); font-size: .92rem; }
 .mode:not(.wide) { flex-direction: column; align-items: flex-start; gap: 10px; }
 
@@ -395,7 +411,9 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .dock-inner { max-width: 1088px; }
   .dock-inner { display: flex; justify-content: flex-end; } /* button sits under the answers column */
   .dock md-filled-button, .dock md-filled-tonal-button { width: calc((100% - 40px) * 1.2 / 2.2); }
-  .dock { background: linear-gradient(to top, var(--surface) 55%, transparent); }
+  .dock { display: none; } /* on wide screens the button sits under the question instead */
+  .q-next { display: block; margin-top: 24px; }
+  .q-next md-filled-button { width: 100%; height: 56px; font-size: 1rem; --md-filled-button-label-text-weight: 700; animation: reveal .4s var(--spring); }
 
   /* road: level card as a side panel */
   .roadmap .r3-card { inset: 50% 32px auto auto; translate: 0 -50%; width: 340px; margin: 0; }

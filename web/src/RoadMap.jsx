@@ -53,7 +53,100 @@ function Tree({ x, y, r, big, rot }) {
   );
 }
 
-export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, onBack }) {
+function Pond({ x, y, rx, ry, rot }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <ellipse rx={rx + 7} ry={ry + 6} fill="#cdbd8f" />
+      <ellipse rx={rx + 3} ry={ry + 2} fill="#8f7f58" opacity=".35" />
+      <ellipse rx={rx} ry={ry} fill="url(#rm-pond)" />
+      <path d={`M${-rx * .45} ${-ry * .25} q${rx * .2} -5 ${rx * .4} 0 M${rx * .05} ${ry * .3} q${rx * .15} -4 ${rx * .3} 0`} stroke="#ffffffaa" strokeWidth="2" fill="none" strokeLinecap="round" />
+      {[[.35, .2, 7], [.5, -.05, 5], [-.3, .35, 6]].map(([u, v, r], k) => (
+        <g key={k} transform={`translate(${u * rx} ${v * ry}) rotate(${k * 120})`}>
+          <path d={`M0 0 L${r} -2 A${r} ${r} 0 1 1 ${r} 2Z`} fill="#4f9a3c" stroke="#2e5f24" strokeWidth="1" />
+          {k === 0 && <circle cx="-2" cy="-2" r="2.4" fill="#ff8fb8" />}
+        </g>
+      ))}
+      {[-.85, -.75, .8].map((u, k) => <path key={k} d={`M${u * rx} ${ry * .6} l-2 -12 M${u * rx + 4} ${ry * .62} l1 -14 M${u * rx + 8} ${ry * .55} l3 -10`} stroke="#3f7a2f" strokeWidth="2" strokeLinecap="round" />)}
+    </g>
+  );
+}
+
+function House({ x, y, w, h, rot, roof }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <rect x={-w / 2 + 5} y={-h / 2 + 7} width={w} height={h} rx="3" fill="#00000030" />
+      <rect x={-w / 2 - 3} y={-h / 2 - 3} width={w + 6} height={h + 6} rx="4" fill="#d8c9a3" />
+      <path d={`M${-w / 2} ${-h / 2} H${w / 2} L${w / 2 - h / 2} 0 H${-w / 2 + h / 2}Z`} fill={roof[0]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" />
+      <path d={`M${-w / 2} ${h / 2} H${w / 2} L${w / 2 - h / 2} 0 H${-w / 2 + h / 2}Z`} fill={roof[1]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" />
+      <path d={`M${-w / 2} ${-h / 2} L${-w / 2 + h / 2} 0 L${-w / 2} ${h / 2}Z M${w / 2} ${-h / 2} L${w / 2 - h / 2} 0 L${w / 2} ${h / 2}Z`} fill={roof[1]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" opacity=".85" />
+      <rect x={w / 5} y={-h / 2 + 2} width="6" height="7" fill="#9b6b4a" stroke="#23262c" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function Bush({ x, y, r, rot }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <circle cx={r * .3} cy={r * .5} r={r * 1.1} fill="#00000022" />
+      <circle cx={-r * .55} cy="0" r={r * .75} fill="#3f8a34" stroke="#2e5f24" strokeWidth="1.5" />
+      <circle cx={r * .55} cy={r * .1} r={r * .7} fill="#3f8a34" stroke="#2e5f24" strokeWidth="1.5" />
+      <circle cx="0" cy={-r * .3} r={r * .8} fill="#4f9f3f" stroke="#2e5f24" strokeWidth="1.5" />
+      <circle cx={-r * .2} cy={-r * .5} r={r * .28} fill="#7cc35c" />
+      <circle cx={r * .45} cy={r * .25} r="1.6" fill="#ff5a6a" /><circle cx={-r * .6} cy={r * .15} r="1.6" fill="#ff5a6a" />
+    </g>
+  );
+}
+
+function Fence({ pts }) {
+  const line = pts.map((p) => `${p.x},${p.y}`).join(' ');
+  return (
+    <g>
+      <polyline points={line} fill="none" stroke="#00000026" strokeWidth="4" transform="translate(2 3)" />
+      <polyline points={line} fill="none" stroke="#8a5a34" strokeWidth="3.4" strokeLinecap="round" />
+      <polyline points={line} fill="none" stroke="#c48a55" strokeWidth="1.6" strokeLinecap="round" />
+      {pts.map((p, k) => <rect key={k} x={p.x - 2.6} y={p.y - 2.6} width="5.2" height="5.2" rx="1" fill="#a86f40" stroke="#5c3a1f" strokeWidth="1.2" />)}
+    </g>
+  );
+}
+
+function Lamp({ x, y, deg, dir }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${deg}) scale(1.5)`}>
+      <circle cx={-dir * 14} r="22" fill="url(#rm-glow)" className="rm-lamp-glow" />
+      <line x1="0" y1="0" x2={-dir * 13} y2="0" stroke="#4a4f58" strokeWidth="3" strokeLinecap="round" />
+      <circle r="4" fill="#5b616b" stroke="#23262c" strokeWidth="1.5" />
+      <ellipse cx={-dir * 15} rx="5" ry="3.5" fill="#fff4b8" stroke="#23262c" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function Cloud({ x, y, s, dur, delay }) {
+  const puffs = [[0, 0, 26], [24, 6, 20], [-24, 8, 19], [10, -14, 18], [-10, 14, 16]];
+  return (
+    <g className="rm-cloud" style={{ animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
+      <g transform={`translate(${x + 60} ${y + 90}) scale(${s})`} opacity=".14">{puffs.map(([a, b, r], k) => <circle key={k} cx={a} cy={b} r={r} fill="#1f3a12" />)}</g>
+      <g transform={`translate(${x} ${y}) scale(${s})`} opacity=".88">{puffs.map(([a, b, r], k) => <circle key={k} cx={a} cy={b} r={r} fill="#fff" />)}
+        <circle cx="-6" cy="-6" r="14" fill="#ffffff" /><circle cx="14" cy="12" r="12" fill="#e8eef5" /></g>
+    </g>
+  );
+}
+
+function Birds({ x, y, dur, delay, flip }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`}>
+      <g className="rm-birds" style={{ animationDuration: `${dur}s`, animationDelay: `${delay}s` }}>
+        {[[0, 0], [16, 10], [-14, 12]].map(([a, b], k) => (
+          <g key={k} transform={`translate(${a} ${b})`}>
+            <ellipse cx="3" cy="22" rx="6" ry="2" fill="#00000020" />
+            <path className="rm-wing" d="M-8 -3 Q-4 -7 0 0 Q4 -7 8 -3" fill="none" stroke="#2b2f36" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ animationDelay: `${k * .15}s` }} />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+export default function RoadMap({ topics, progress, partial = {}, driveFrom, iconUrl, onPlay, onBack }) {
   const levels = useMemo(() => topics.flatMap((t) => t.levels.map((l, k) => ({ ...l, topic: t, k }))), [topics]);
   const L = levels.length;
   const current = Math.min(levels.findIndex((l) => !(progress[l.id] >= 1)) >>> 0, L);
@@ -65,25 +158,59 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
   const d = useMemo(() => roadPath(pts), [pts]);
 
   const scenery = useMemo(() => {
-    const R = rand(11), samples = [];
+    const R = rand(11), samples = [], taken = [];
     for (let t = 0; t <= L + 1; t += .05) samples.push(roadAt(pts, t));
     const clear = (x, y, gap) => samples.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > gap * gap);
-    const trees = [], flowers = [], ponds = [], rocks = [];
+    // keeps big props (houses, ponds, trees) from piling on each other
+    const free = (x, y, gap, r) => clear(x, y, gap) && taken.every((o) => (o.x - x) ** 2 + (o.y - y) ** 2 > (o.r + r) ** 2);
+    const take = (o, r) => (taken.push({ x: o.x, y: o.y, r }), o);
+    const rx = () => R() * (W + 2 * X0) - X0;
+    const nearStart = (x, y) => Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80;
+
+    // side of the road with no signs, between stops i and i+1 (0 if the signs are on both sides)
+    const signSide = (i) => (pts[i + 1].x < W / 2 ? 1 : -1);
+    const quiet = (i) => (i + 1 < L && signSide(i) === signSide(i + 1) ? -signSide(i) : 0);
+    // a point `off` units beside the road at t, on screen side `dir` (+1 right, -1 left)
+    const beside = (t, off, dir) => {
+      const p = roadAt(pts, t), a = (p.deg * Math.PI) / 180, nx = Math.cos(a), ny = Math.sin(a), k = Math.sign(nx || 1) === dir ? 1 : -1;
+      return { x: p.x + nx * off * k, y: p.y + ny * off * k, deg: p.deg };
+    };
+    const fences = [], lamps = [];
+    for (let i = 0; i < L; i++) {
+      const dir = quiet(i);
+      if (!dir) continue;
+      if (i % 2 === 0) lamps.push({ ...beside(i + 1.5, 47, dir), dir });
+      else fences.push(Array.from({ length: 9 }, (_, j) => beside(i + 1.25 + j * .0625, 50, dir)));
+    }
+
+    const ponds = [], houses = [], trees = [], bushes = [], flowers = [], rocks = [], patches = [], clouds = [], birds = [];
+    const roofs = [['#d9573f', '#b8432f'], ['#4f8fd6', '#3d73b3'], ['#e3a13a', '#c3842a'], ['#8a5fc7', '#6f4aa6']];
+    for (let k = 0; k < L * 3; k++) {
+      const x = rx(), y = R() * H;
+      if (free(x, y, 110, 46)) houses.push(take({ x, y, w: 46 + R() * 16, h: 34 + R() * 10, rot: (R() - .5) * 30, roof: roofs[(R() * 4) | 0] }, 40));
+    }
+    for (let k = 0; k < L / 1.2; k++) {
+      const x = rx(), y = R() * H, r = 30 + R() * 26;
+      if (free(x, y, 70 + r, r)) ponds.push(take({ x, y, rx: r, ry: r * (.55 + R() * .2), rot: R() * 40 - 20 }, r));
+    }
     for (let k = 0; k < L * 40; k++) {
-      const x = R() * (W + 2 * X0) - X0, y = R() * H, r = 12 + R() * 16;
-      if (clear(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, big: R() < .5, rot: R() * 360 });
+      const x = rx(), y = R() * H, r = 12 + R() * 16;
+      if (free(x, y, 60 + r, r * .8) && !nearStart(x, y)) trees.push(take({ x, y, r, big: R() < .5, rot: R() * 360 }, r * .8));
+    }
+    for (let k = 0; k < L * 14; k++) {
+      const x = rx(), y = R() * H, r = 7 + R() * 5;
+      if (free(x, y, 48 + r, r)) bushes.push(take({ x, y, r, rot: R() * 360 }, r));
     }
     const petals = ['#ff7aa8', '#ffffff', '#b07cff', '#ffa23a', '#ffd23f', '#ff5a5a'];
     for (let k = 0; k < L * 26; k++) {
-      const x = R() * (W + 2 * X0) - X0, y = R() * H;
-      if (clear(x, y, 52)) flowers.push({ x, y, c: petals[(R() * petals.length) | 0], n: 3 + ((R() * 4) | 0) });
+      const x = rx(), y = R() * H;
+      if (free(x, y, 50, 6)) flowers.push({ x, y, c: petals[(R() * petals.length) | 0], n: 2 + ((R() * 4) | 0) });
     }
-    for (let k = 0; k < L / 1.5; k++) {
-      const x = R() * (W + 2 * X0) - X0, y = R() * H, rx = 30 + R() * 26;
-      if (clear(x, y, 70 + rx)) ponds.push({ x, y, rx, ry: rx * (.55 + R() * .2) });
-    }
-    for (let k = 0; k < L * 8; k++) { const x = R() * (W + 2 * X0) - X0, y = R() * H; if (clear(x, y, 50)) rocks.push({ x, y, r: 3 + R() * 5 }); }
-    return { trees, flowers, ponds, rocks };
+    for (let k = 0; k < L * 8; k++) { const x = rx(), y = R() * H; if (free(x, y, 50, 6)) rocks.push({ x, y, r: 3 + R() * 5 }); }
+    for (let k = 0; k < L * 5; k++) patches.push({ x: rx(), y: R() * H, rx: 50 + R() * 90, ry: 30 + R() * 50, rot: R() * 180, light: R() < .5 });
+    for (let k = 0; k < L / 2.5; k++) clouds.push({ x: rx(), y: R() * H, s: .8 + R() * .7, dur: 50 + R() * 40, delay: -R() * 60 });
+    for (let k = 0; k < L / 3; k++) birds.push({ x: rx(), y: R() * H, dur: 18 + R() * 14, delay: -R() * 30, flip: R() < .5 });
+    return { trees, flowers, ponds, rocks, houses, bushes, patches, fences, lamps, clouds, birds };
   }, [L, H, pts]);
 
   // Car rests just before the next level; after a fresh pass it drives there from the old spot.
@@ -139,21 +266,36 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           <defs>
             <radialGradient id="rm-pond"><stop offset=".6" stopColor="#5fb3d9" /><stop offset="1" stopColor="#3f8fbf" /></radialGradient>
             <filter id="rm-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+            <pattern id="rm-grass" width="120" height="120" patternUnits="userSpaceOnUse">
+              <rect width="120" height="120" fill="#a9cf6a" />
+              <circle cx="30" cy="34" r="22" fill="#b3d673" /><circle cx="92" cy="88" r="26" fill="#a0c662" /><circle cx="88" cy="20" r="12" fill="#b3d673" />
+              <path d="M14 84l2-7 2 7 2-6 2 6M60 52l2-7 2 7 2-6 2 6M98 50l2-6 2 6 2-5 2 5M40 108l2-7 2 7 2-6 2 6M74 10l2-6 2 6 2-5 2 5" fill="none" stroke="#86b04c" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </pattern>
+            <pattern id="rm-asph" width="22" height="22" patternUnits="userSpaceOnUse">
+              <rect width="22" height="22" fill="#3b3f47" /><circle cx="4" cy="5" r="1.2" fill="#4a4f59" /><circle cx="15" cy="12" r="1" fill="#30333a" /><circle cx="9" cy="18" r="1.3" fill="#474c55" /><circle cx="19" cy="3" r=".9" fill="#30333a" />
+            </pattern>
+            <radialGradient id="rm-glow"><stop offset="0" stopColor="#fff3b0" stopOpacity=".75" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
             <pattern id="rm-check" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff" /><rect width="6" height="6" fill="#23262c" /><rect x="6" y="6" width="6" height="6" fill="#23262c" /></pattern>
           </defs>
 
-          {scenery.ponds.map((p, k) => (
-            <g key={k}><ellipse cx={p.x} cy={p.y} rx={p.rx + 5} ry={p.ry + 5} fill="#d9c9a0" /><ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} fill="url(#rm-pond)" />
-              <path d={`M${p.x - p.rx * .4} ${p.y - p.ry * .2} q${p.rx * .2} -4 ${p.rx * .4} 0`} stroke="#ffffff99" strokeWidth="2" fill="none" strokeLinecap="round" /></g>
-          ))}
+          <rect x={-pad} y="0" width={W + 2 * pad} height={H} fill="url(#rm-grass)" />
+          {scenery.patches.map((p, k) => <ellipse key={k} cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} transform={`rotate(${p.rot} ${p.x} ${p.y})`} fill={p.light ? '#bcdc7d' : '#93bb58'} opacity=".45" />)}
+
+          {scenery.ponds.map((p, k) => <Pond key={k} {...p} />)}
           {scenery.flowers.map((f, k) => (
-            <g key={k}>{Array.from({ length: f.n }, (_, j) => <circle key={j} cx={f.x + Math.cos(j * 2.2) * 6} cy={f.y + Math.sin(j * 2.2) * 6} r="2.6" fill={f.c} />)}</g>
+            <g key={k}>{Array.from({ length: f.n }, (_, j) => {
+              const cx = f.x + Math.cos(j * 2.2) * 7, cy = f.y + Math.sin(j * 2.2) * 7;
+              return <g key={j}>{[0, 72, 144, 216, 288].map((a) => <circle key={a} cx={cx + Math.cos(a * Math.PI / 180) * 2.2} cy={cy + Math.sin(a * Math.PI / 180) * 2.2} r="1.8" fill={f.c} />)}<circle cx={cx} cy={cy} r="1.3" fill="#ffcf3a" /></g>;
+            })}</g>
           ))}
           {scenery.rocks.map((r, k) => <image key={k} href={ROCKS[k % 3]} x={r.x - r.r * 1.6} y={r.y - r.r * 1.3} width={r.r * 3.2} height={r.r * 2.6} />)}
 
+          <path d={d} className="rm-roadshadow" transform="translate(4 7)" />
+          <path d={d} className="rm-shoulder-out" />
           <path d={d} className="rm-shoulder" />
           <path d={d} className="rm-edge" />
-          <path d={d} className="rm-asphalt" />
+          <path d={d} className="rm-curb" />
+          <path d={d} className="rm-asphalt" stroke="url(#rm-asph)" />
           <path d={d} className="rm-dash" />
 
           <g transform={`translate(${fin.x} ${fin.y}) rotate(${fin.deg})`}><rect x="-31" y="-9" width="62" height="18" fill="url(#rm-check)" /></g>
@@ -165,7 +307,11 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
               <rect x={-w / 2} y="-11" width={w} height="22" rx="11" /><text y="4" textLength={lv.topic.base.length * 6.4 > 82 ? 82 : undefined} lengthAdjust="spacingAndGlyphs">{lv.topic.base}</text></g>;
           })())}
 
+          {scenery.fences.map((f, k) => <Fence key={k} pts={f} />)}
+          {scenery.houses.map((h, k) => <House key={k} {...h} />)}
+          {scenery.bushes.map((b, k) => <Bush key={k} {...b} />)}
           {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
+          {scenery.lamps.map((l, k) => <Lamp key={k} {...l} />)}
 
           {levels.map((lv, i) => {
             // sign goes on the roomier side of the road
@@ -200,6 +346,10 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           </g>
 
           <Car {...car} />
+          <g className="rm-sky" aria-hidden="true">
+            {scenery.clouds.map((c, k) => <Cloud key={k} {...c} />)}
+            {scenery.birds.map((b, k) => <Birds key={k} {...b} />)}
+          </g>
         </svg>
       </div>
 
@@ -224,6 +374,12 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
         </md-icon-button>
         {locked
           ? <p className="r3-lock">اول مرحله {fa(current + 1)} رو رد کن تا این باز بشه.</p>
+          : partial[l.id] ? (
+            <div className="r3-actions">
+              <md-filled-button onClick={() => onPlay(l)}>ادامه از سؤال {fa(partial[l.id].run.i + 1)} از {fa(partial[l.id].run.qs.length)}</md-filled-button>
+              <md-outlined-button onClick={() => onPlay(l, true)}>از اول</md-outlined-button>
+            </div>
+          )
           : <md-filled-button onClick={() => onPlay(l)}>{st ? 'دوباره بازی کن' : 'شروع مرحله'}</md-filled-button>}
       </section>
     </div>

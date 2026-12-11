@@ -73,6 +73,10 @@ const Svg = ({ d, className }) => <svg viewBox="0 0 24 24" className={className}
 const SESSION_KEY = 'ghabooli.session';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || {}; } catch { return {}; } })();
 
+// unfinished level runs by level id, so leaving a level and coming back continues it
+const PART_KEY = 'ghabooli.partial';
+const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY)) || {}; } catch { return {}; } };
+
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
@@ -82,7 +86,7 @@ const fresh = (run, view = 'home') => ({ run, view, left: EXAM.minutes * 60, don
 function stateFor(path, cur) {
   if (cur.run && pathOf(cur.run) === path) return cur;
   const lv = path.match(/^\/level\/(\d+)$/), l = lv && LEVELS[lv[1] - 1];
-  if (l) return fresh(newRun('level', levelSet(l, signs), l));
+  if (l) { const p = loadPart()[l.id]; return p ? { ...fresh(p.run), fixed: p.fixed } : fresh(newRun('level', levelSet(l, signs), l)); }
   if (path === '/exam') return fresh(newRun('exam'));
   if (path === '/mistakes' && missCount(loadMiss())) return fresh(newRun('mistakes'));
   return fresh(null, path === '/road' ? 'road' : 'home');
@@ -98,7 +102,16 @@ export default function App() {
   const [miss, setMiss] = useState(loadMiss);
   const [view, setView] = useState(init.view); // 'home' | 'road' when no run is active
   const [prog, setProg] = useState(loadRoad);
-  const [driveFrom, setDriveFrom] = useState(null); // level the car drives from after a pass
+  const [driveFrom, setDriveFrom] = useState(null);
+  const [part, setPart] = useState(loadPart);
+  // keep the open level saved however the user leaves it (close, Back, closing the tab); drop it once finished
+  useEffect(() => {
+    if (!run?.level) return;
+    const p = { ...loadPart() };
+    if (done || !run.answers.length) delete p[run.level.id]; else p[run.level.id] = { run, fixed };
+    localStorage.setItem(PART_KEY, JSON.stringify(p));
+    setPart(p);
+  }, [run, fixed, done]); // level the car drives from after a pass
 
   const start = (mode, set, level = null) => {
     setRun(newRun(mode, set, level));
@@ -158,7 +171,10 @@ export default function App() {
     }
   };
   const firstOpen = () => road.flatMap((t) => t.levels).findIndex((l) => !(prog[l.id] >= 1));
-  const playLevel = (l) => start('level', levelSet(l, signs), l);
+  const playLevel = (l, over = false) => {
+    if (!over && part[l.id]) { setRun(part[l.id].run); setFixed(part[l.id].fixed); setDone(false); return; }
+    start('level', levelSet(l, signs), l);
+  };
   const leave = () => {
     if (run?.level) { setDriveFrom(run.level.id); setView('road'); }
     setRun(null);
@@ -182,7 +198,7 @@ export default function App() {
   return (
     <>
       {screen === 'road' && (
-        <RoadMap topics={road} progress={prog} driveFrom={driveFrom} iconUrl={byCode}
+        <RoadMap topics={road} progress={prog} partial={part} driveFrom={driveFrom} iconUrl={byCode}
           onPlay={playLevel} onBack={() => { setDriveFrom(null); setView('home'); }} />
       )}
       {screen !== 'home' && screen !== 'road' && <header className="bar">
@@ -201,7 +217,8 @@ export default function App() {
       <main className={`shell s-${screen}`} aria-live="polite">
         {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : start(m))} misses={missCount(miss)} done={Math.max(0, firstOpen() < 0 ? road.flatMap((t) => t.levels).length : firstOpen())} total={road.flatMap((t) => t.levels).length} />}
         {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
-          steps={steps} fixed={fixed} onFixed={() => setFixed(true)} />}
+          steps={steps} fixed={fixed} onFixed={() => setFixed(true)}
+          nextBtn={learned && <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>} />}
         {screen === 'result' && <Result run={run} onHome={leave} onRetry={(wrong) => start('retry', shuffle(wrong))}
           onAgain={() => playLevel(run.level)} />}
       </main>
@@ -266,7 +283,7 @@ function Home({ onStart, misses, done, total }) {
   );
 }
 
-function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
+function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
   const answered = picked != null;
   const firstOpt = useRef(null), latest = useRef(null);
   useEffect(() => { firstOpt.current?.focus({ preventScroll: true }); }, []);
@@ -291,6 +308,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
           <h2 className="q-text">{q.text}</h2>
         </div>
         {q.kind === 'pick-name' && <div className="plate"><img src={img(q.sign)} alt="تابلوی این سؤال" /></div>}
+        {nextBtn && <div className="q-next">{nextBtn}</div>}
       </div>
       <div className="q-body">
       {!swap && <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
