@@ -83,8 +83,8 @@ test('backup round-trips and restore rejects foreign keys', async () => {
   assert.equal(localStorage.getItem('evil'), null);
 });
 
-test('reset and restore can be undone; transfer code round-trips', async () => {
-  const { resetProgress, undo, undoInfo, answeredToday, count, toCode, fromCode } = await import('./progress.js');
+test('reset and restore can be undone', async () => {
+  const { resetProgress, undo, undoInfo, answeredToday, count, backup, restore } = await import('./progress.js');
   localStorage.clear();
   count('سبقت', true);
   resetProgress();
@@ -93,9 +93,8 @@ test('reset and restore can be undone; transfer code round-trips', async () => {
   undo();
   assert.equal(answeredToday(), 1);
   assert.equal(undoInfo(), null);
-  const code = toCode();
+  const file = JSON.parse(JSON.stringify(backup())); // as written to and read back from a file
   localStorage.clear();
-  fromCode(code);
+  restore(file);
   assert.equal(answeredToday(), 1);
-  assert.throws(() => fromCode('hello'));
 });

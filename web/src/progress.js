@@ -108,23 +108,6 @@ export function undo() {
   localStorage.removeItem(UNDO_KEY);
 }
 
-// a text code for moving progress between devices by copy and paste (no file needed)
-const CODE_HEAD = 'GHB1:';
-export function toCode() {
-  const b = backup();
-  // keep it short enough to paste in one chat message: skip the open screen and half-played levels (the file keeps them)
-  ['ghabooli.session', 'ghabooli.partial', 'ghabooli.mistakes'].forEach((k) => delete b.data[k]);
-  let bin = '';
-  new TextEncoder().encode(JSON.stringify(b)).forEach((x) => { bin += String.fromCharCode(x); }); // no spread: large saves overflow the call stack
-  return CODE_HEAD + btoa(bin);
-}
-export function fromCode(code) {
-  const t = code.trim();
-  if (!t.startsWith(CODE_HEAD)) throw new Error('not a code');
-  const bytes = Uint8Array.from(atob(t.slice(CODE_HEAD.length)), (c) => c.charCodeAt(0));
-  return restore(JSON.parse(new TextDecoder().decode(bytes)));
-}
-
 // ---- daily goal ----
 export const GOALS = [10, 20, 40];
 export const goal = () => Number(localStorage.getItem('ghabooli.goal')) || 20;

@@ -1,7 +1,7 @@
 // Screens that are not a run of questions: flashcards, sign library, readiness, licence card.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from './questions.js';
-import { FULL, backup, due, fromCode, readiness, restore, toCode, undo, undoInfo } from './progress.js';
+import { FULL, backup, due, readiness, restore, undo, undoInfo } from './progress.js';
 import Scene from './Scene.jsx';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
@@ -256,7 +256,7 @@ export function Junction({ stages, best, signUrl, onPlay, onBack }) {
 // ---------- support and recovery: where progress lives, backups, undo, fixing a stuck app, questions ----------
 const FAQ = [
   ['پیشرفتم کجا ذخیره می‌شه؟', 'فقط روی همین مرورگر و همین دستگاه. هیچ حسابی نمی‌سازیم و چیزی به سرور فرستاده نمی‌شه. اگه داده‌های مرورگر رو پاک کنی یا حالت ناشناس باشی، پیشرفت هم پاک می‌شه؛ برای همین گاهی پشتیبان بگیر.'],
-  ['چطور پیشرفتم رو به گوشی دیگه ببرم؟', 'اینجا «کپی کد انتقال» رو بزن و کد رو برای خودت بفرست (مثلاً در پیام‌رسان). روی دستگاه دیگه همین صفحه رو باز کن، کد رو بچسبون و «وارد کردن کد» رو بزن. مرحله‌های نیمه‌کاره با کد منتقل نمی‌شن؛ اگه اونا رو هم می‌خوای، فایل پشتیبان بگیر.'],
+  ['چطور پیشرفتم رو به گوشی دیگه ببرم؟', 'اینجا «فرستادن فایل پشتیبان» رو بزن و فایل رو برای خودت بفرست، مثلاً در تلگرام یا ایمیل. روی دستگاه دیگه فایل رو دانلود کن، همین صفحه رو باز کن و با «انتخاب فایل پشتیبان» بازش کن.'],
   ['«مرور امروز» چطور کار می‌کنه؟', 'سؤالی که غلط بزنی همون روز برمی‌گرده. هر بار درست بزنیش، دیرتر می‌بینیش: ۱، ۳، ۷ و ۱۴ روز بعد. بعد از اون یعنی یادش گرفتی.'],
   ['آزمون کامل چقدر شبیه آزمون واقعیه؟', '۳۰ سؤال در ۲۰ دقیقه، قبولی با حداقل ۲۶ جواب درست؛ اینها عددهایی‌اند که منابع آموزشی برای ۱۴۰۵ گزارش کردن. تا آخر آزمون درست و غلط نشون داده نمی‌شه و می‌تونی بین سؤال‌ها جابه‌جا بشی. بانک سؤال رسمی منتشر نشده، پس سؤال‌های ما از متن آیین‌نامه و تابلوهای استاندارد ساخته شدن.'],
   ['بدون اینترنت کار می‌کنه؟', 'بعد از اولین بار باز کردن، بله. تصویر تابلوهایی که هنوز ندیدی ممکنه بدون اینترنت نیان.'],
@@ -265,7 +265,6 @@ const FAQ = [
 
 export function Support({ onBack }) {
   const [msg, setMsg] = useState('');
-  const [code, setCode] = useState('');
   const [kept, setKept] = useState(null);
   const [undoAt, setUndoAt] = useState(undoInfo);
   const file = useRef(null);
@@ -273,27 +272,25 @@ export function Support({ onBack }) {
   const say = (t) => setMsg(t);
   const reloadHome = () => location.assign('/');
 
-  const saveFile = () => {
+  // on phones the share sheet sends the file straight to a chat; elsewhere it downloads
+  const saveFile = async () => {
+    const name = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
+    const blob = new Blob([JSON.stringify(backup())], { type: 'application/json' });
+    const f = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: 'پشتیبان قبولی' }); say('فایل پشتیبان فرستاده شد.'); return; }
+      catch (e) { if (e.name === 'AbortError') return; } // closed the share sheet
+    }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup())], { type: 'application/json' }));
-    a.download = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
+    a.href = URL.createObjectURL(blob); a.download = name;
     a.click(); URL.revokeObjectURL(a.href);
-    say('فایل پشتیبان ذخیره شد.');
+    say(`فایل ${name} دانلود شد.`);
   };
   const loadFile = async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     try { restore(JSON.parse(await f.text())); reloadHome(); }
-    catch { say('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که با «ذخیره فایل پشتیبان» ساختی.'); }
-  };
-  const copyCode = async () => {
-    const c = toCode();
-    try { await navigator.clipboard.writeText(c); say('کد انتقال کپی شد. روی دستگاه دیگه همین صفحه رو باز کن و بچسبونش.'); }
-    catch { setCode(c); say('کپی خودکار نشد. کد توی کادر پایینه؛ خودت انتخابش کن و کپی کن.'); }
-  };
-  const useCode = () => {
-    try { fromCode(code); reloadHome(); }
-    catch { say('این کد درست نیست. باید با GHB1: شروع بشه و کامل کپی شده باشه.'); }
+    catch { say('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که از بخش «پشتیبان‌گیری» گرفتی.'); }
   };
   const doUndo = () => {
     if (!confirm('پیشرفت برگرده به قبل از آخرین پاک کردن یا برگردوندن؟')) return;
@@ -320,20 +317,17 @@ export function Support({ onBack }) {
 
       <div className="sup-card">
         <h2>پشتیبان‌گیری</h2>
-        <p>پیشرفتت فقط روی همین دستگاهه. با یکی از این دو راه نگهش دار یا ببرش به دستگاه دیگه.</p>
+        <p>پیشرفتت فقط روی همین دستگاهه. یک فایل کوچیک ازش بگیر و برای خودت بفرست تا هم امن بمونه، هم بتونی روی دستگاه دیگه ادامه بدی.</p>
         <div className="sup-row">
-          <md-filled-button onClick={copyCode}>کپی کد انتقال</md-filled-button>
-          <md-filled-tonal-button onClick={saveFile}>ذخیره فایل پشتیبان</md-filled-tonal-button>
+          <md-filled-button onClick={saveFile}>{navigator.canShare ? 'فرستادن فایل پشتیبان' : 'دانلود فایل پشتیبان'}</md-filled-button>
         </div>
       </div>
 
       <div className="sup-card">
         <h2>برگردوندن پیشرفت</h2>
-        <label className="sup-label" htmlFor="sup-code">کد انتقال رو اینجا بچسبون</label>
-        <textarea id="sup-code" className="sup-code" dir="ltr" rows="3" value={code} onChange={(e) => setCode(e.target.value)} placeholder="GHB1:…" />
+        <p>فایلی که از بخش «پشتیبان‌گیری» گرفتی رو اینجا باز کن. اسمش با ghabooli شروع می‌شه.</p>
         <div className="sup-row">
-          <md-filled-button onClick={useCode} disabled={!code.trim()}>وارد کردن کد</md-filled-button>
-          <md-filled-tonal-button onClick={() => file.current.click()}>انتخاب فایل پشتیبان</md-filled-tonal-button>
+          <md-filled-button onClick={() => file.current.click()}>انتخاب فایل پشتیبان</md-filled-button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={loadFile} />
         </div>
         <p className="sup-note">پیشرفت فعلی این دستگاه جایگزین می‌شه، ولی تا بعدی می‌تونی با «برگرد به قبل» پسش بگیری.</p>

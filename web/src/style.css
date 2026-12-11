@@ -630,8 +630,6 @@ button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-icon-bu
 .sup-card hr { width: 100%; border: 0; border-top: 1px solid var(--outline-variant); margin: 6px 0; }
 .sup-row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .sup-row > * { flex: 1 1 160px; height: 48px; }
-.sup-label { font-weight: 700; font-size: .92rem; }
-.sup-code { width: 100%; box-sizing: border-box; font: 500 .85rem ui-monospace, monospace; resize: vertical; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--outline-variant); background: var(--surface-container-low); color: inherit; }
 .sup-note { color: var(--on-surface-variant); font-size: .85rem; }
 .sup-msg { margin: 0 0 14px; padding: 12px 16px; border-radius: 18px; background: #23262c; color: #fff; line-height: 1.8; }
 .sup-link { color: var(--on-surface); font-weight: 800; }
