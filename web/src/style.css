@@ -305,6 +305,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .rm-edge { stroke: #ffffff; stroke-width: 64; }
 .rm-asphalt { stroke: #3b3f47; stroke-width: 58; }
 .rm-dash { stroke: #ffd23f; stroke-width: 4; stroke-dasharray: 16 14; }
+.rm-lm-name { font: 800 11px Vazirmatn, sans-serif; text-anchor: middle; fill: #23262c; }
 .rm-topic rect { fill: #23262ce6; }
 .rm-topic text { fill: #ffd23f; font: 800 11px Vazirmatn, sans-serif; text-anchor: middle; }
 .rm-stop { cursor: pointer; outline: none; }
