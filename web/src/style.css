@@ -162,7 +162,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .why:not(.bad) .badge { background: var(--success-container); color: var(--on-success-container); }
 .why.bad .badge { background: var(--error-container); color: var(--on-error-container); }
 .why p { margin: 0 0 12px; white-space: pre-line; }
-.step { animation: reveal .45s var(--spring); }
+.step { animation: reveal .45s var(--spring) both; }
 .step + .step { border-top: 1px dashed var(--outline-variant); padding-top: 14px; }
 .retry h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 700; }
 .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -305,7 +305,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .rm-asphalt { stroke: #3b3f47; stroke-width: 58; }
 .rm-dash { stroke: #ffd23f; stroke-width: 4; stroke-dasharray: 16 14; }
 .rm-topic rect { fill: #23262ce6; }
-.rm-topic text { fill: #ffd23f; font: 800 13px Vazirmatn, sans-serif; text-anchor: middle; }
+.rm-topic text { fill: #ffd23f; font: 800 11px Vazirmatn, sans-serif; text-anchor: middle; }
 .rm-stop { cursor: pointer; outline: none; }
 .rm-post { stroke: #9aa0a8; stroke-width: 3; stroke-dasharray: 2 4; stroke-linecap: round; }
 .rm-pad { fill: #ffffff; stroke: #23262c; stroke-width: 4; transition: r .3s var(--spring); }
@@ -383,11 +383,13 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   /* question: prompt and sign stay put on one side, answers and lesson on the other */
   .shell.s-question { max-width: 1120px; }
   .bar-inner, .bar .road { max-width: 1088px; }
-  .q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: start; padding-top: 28px; }
+  .q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; padding-top: 28px; min-height: calc(100vh - 230px); }
+  .q:has(.why) { align-items: start; } /* once the lesson opens, read from the top */
   .q-head { position: sticky; top: 110px; }
   .q-text { font-size: 1.6rem; }
   .plate { width: min(320px, 80%); margin-top: 28px; }
   .q-body .opts { margin-top: 0; }
+  .q-body .opts:not(.grid) .opt { min-height: 132px; font-size: 1.08rem; }
   .dock-inner { max-width: 1088px; }
   .dock-inner { display: flex; justify-content: flex-end; } /* button sits under the answers column */
   .dock md-filled-button, .dock md-filled-tonal-button { width: calc((100% - 40px) * 1.2 / 2.2); }

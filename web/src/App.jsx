@@ -72,7 +72,6 @@ export default function App() {
   const [run, setRun] = useState(null); // { mode, qs, i, answers, timed }
   const [left, setLeft] = useState(0);
   const [done, setDone] = useState(false);
-  const [step, setStep] = useState(0); // how many explanation steps are visible
   const [fixed, setFixed] = useState(false); // re-answered correctly in the retry step
   const [miss, setMiss] = useState(loadMiss);
   const [view, setView] = useState('home'); // 'home' | 'road' when no run is active
@@ -95,8 +94,7 @@ export default function App() {
   const picked = run?.answers[run.i];
   const q = run?.qs[run.i];
   const steps = picked != null ? lesson(q, picked) : [];
-  const shown = Math.min(step + 1, steps.length);
-  const learned = picked != null && shown === steps.length && (steps.at(-1).t !== 'retry' || fixed);
+  const learned = picked != null && (steps.at(-1).t !== 'retry' || fixed); // a wrong answer must be re-picked first
   const answer = (i) => {
     if (picked != null) return;
     recordMiss(q, i !== q.answer);
@@ -104,7 +102,7 @@ export default function App() {
     setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
   };
   const next = () => {
-    setStep(0); setFixed(false);
+    setFixed(false);
     if (run.i < run.qs.length - 1) return setRun((r) => ({ ...r, i: r.i + 1 }));
     setDone(true);
     if (run.level) {
@@ -122,14 +120,13 @@ export default function App() {
     if (run?.level) { setDriveFrom(run.level.id); setView('road'); }
     setRun(null);
   };
-  const go = () => (learned ? next() : shown < steps.length && setStep(shown));
 
   useEffect(() => {
     if (!run || done) return;
     const onKey = (e) => {
       const k = '1234'.indexOf(e.key) + 1 || '۱۲۳۴'.indexOf(e.key) + 1;
       if (k && picked == null) answer(k - 1);
-      else if (e.key === 'Enter' && picked != null) { e.preventDefault(); go(); }
+      else if (e.key === 'Enter' && learned) { e.preventDefault(); next(); }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -161,16 +158,14 @@ export default function App() {
       <main className={`shell s-${screen}`} aria-live="polite">
         {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : start(m))} misses={missCount(miss)} done={Math.max(0, firstOpen() < 0 ? road.flatMap((t) => t.levels).length : firstOpen())} total={road.flatMap((t) => t.levels).length} />}
         {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
-          steps={steps.slice(0, shown)} fixed={fixed} onFixed={() => setFixed(true)} />}
+          steps={steps} fixed={fixed} onFixed={() => setFixed(true)} />}
         {screen === 'result' && <Result run={run} onHome={leave} onRetry={(wrong) => start('retry', shuffle(wrong))}
           onAgain={() => playLevel(run.level)} />}
       </main>
 
-      {screen === 'question' && picked != null && (shown < steps.length || learned) && (
+      {screen === 'question' && learned && (
         <div className="dock"><div className="dock-inner">
-          {learned
-            ? <md-filled-button key="next" onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>
-            : <md-filled-tonal-button key="more" onClick={go}>فهمیدم، ادامه بده ({fa(shown)} از {fa(steps.length)})</md-filled-tonal-button>}
+          <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>
         </div></div>
       )}
     </>
@@ -232,7 +227,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
   const answered = picked != null;
   const firstOpt = useRef(null), latest = useRef(null);
   useEffect(() => { firstOpt.current?.focus({ preventScroll: true }); }, []);
-  useEffect(() => { if (steps.length) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [steps.length]);
+  useEffect(() => { if (steps.length) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [steps.length]);
 
   const state = (i) => !answered ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
   const label = (o) => (q.kind === 'rule' ? o : o.name_fa);
@@ -266,7 +261,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
       {answered && (
         <section className={`why ${picked === q.answer ? '' : 'bad'}`} aria-live="polite">
           {steps.map((st, k) => (
-            <div key={k} ref={k === steps.length - 1 ? latest : null} className={`step ${st.t}`} style={{ scrollMarginBottom: 120 }}>
+            <div key={k} ref={k === 0 ? latest : null} className={`step ${st.t}`} style={{ scrollMarginTop: 110, animationDelay: `${k * 60}ms` }}>
               <Step st={st} q={q} picked={picked} fixed={fixed} onFixed={onFixed} label={label} />
             </div>
           ))}

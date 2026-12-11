@@ -1,4 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+// Kenney Racing Pack sprites (CC0), see assets/kenney/LICENSE.txt
+import carPng from './assets/kenney/car.png';
+import treeLg from './assets/kenney/tree_large.png';
+import treeSm from './assets/kenney/tree_small.png';
+import rock1 from './assets/kenney/rock1.png';
+import rock2 from './assets/kenney/rock2.png';
+import rock3 from './assets/kenney/rock3.png';
+const ROCKS = [rock1, rock2, rock3];
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
 const W = 400, SP = 150, BOTTOM = 230, TOP = 330, X0 = 700, ROAD_PX = 500; // map units; the SVG scales to the screen width
@@ -27,36 +35,19 @@ function roadPath(pts) {
 
 function Car({ x, y, deg }) {
   return (
-    <g className="rm-car" transform={`translate(${x} ${y}) rotate(${deg}) scale(1.25)`}>
-      <ellipse cx="3" cy="6" rx="19" ry="33" fill="#00000040" filter="url(#rm-blur)" />
-      {[[-18.5, -19], [14.5, -19], [-18.5, 11], [14.5, 11]].map(([wx, wy], k) => <rect key={k} x={wx} y={wy} width="4" height="11" rx="2" fill="#1b1b1f" />)}
-      <rect x="-16" y="-31" width="32" height="62" rx="12" fill="url(#rm-paint)" />
-      <path d="M-16 -18 Q0 -24 16 -18" fill="none" stroke="#00000022" strokeWidth="1.2" />
-      <rect x="-3.2" y="-30" width="2.4" height="60" fill="#ffd23f" opacity=".9" />
-      <rect x=".8" y="-30" width="2.4" height="60" fill="#ffd23f" opacity=".9" />
-      <path d="M-13 -13 Q0 -17 13 -13 L11 -4 Q0 -6 -11 -4Z" fill="url(#rm-glass)" />
-      <rect x="-11" y="-4" width="22" height="17" rx="5" fill="url(#rm-roof)" />
-      <rect x="-3.2" y="-4" width="2.4" height="17" fill="#ffd23f" opacity=".9" />
-      <rect x=".8" y="-4" width="2.4" height="17" fill="#ffd23f" opacity=".9" />
-      <path d="M-11 15 Q0 13 11 15 L12 21 Q0 23 -12 21Z" fill="url(#rm-glass)" />
-      <ellipse cx="-18" cy="-8" rx="3" ry="1.8" fill="#c9302a" />
-      <ellipse cx="18" cy="-8" rx="3" ry="1.8" fill="#c9302a" />
-      <ellipse cx="-9.5" cy="-29" rx="4" ry="2" fill="#fff6c8" />
-      <ellipse cx="9.5" cy="-29" rx="4" ry="2" fill="#fff6c8" />
-      <rect x="-13" y="28.5" width="6" height="2" rx="1" fill="#ff2d2d" />
-      <rect x="7" y="28.5" width="6" height="2" rx="1" fill="#ff2d2d" />
-      <path d="M-9 -12 L-4 -15" stroke="#ffffff99" strokeWidth="1.4" strokeLinecap="round" />
+    <g className="rm-car" transform={`translate(${x} ${y}) rotate(${deg})`}>
+      <ellipse cx="3" cy="5" rx="17" ry="30" fill="#00000038" filter="url(#rm-blur)" />
+      <image href={carPng} x="-19" y="-33" width="38" height="66" />
     </g>
   );
 }
 
-function Tree({ x, y, r, c }) {
+function Tree({ x, y, r, big, rot }) {
+  const sz = r * 2.3;
   return (
-    <g>
-      <circle cx={x + r * .35} cy={y + r * .45} r={r} fill="#00000026" />
-      <circle cx={x} cy={y} r={r} fill={c[0]} />
-      <circle cx={x - r * .25} cy={y - r * .25} r={r * .62} fill={c[1]} />
-      <circle cx={x - r * .38} cy={y - r * .4} r={r * .25} fill={c[2]} />
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <circle cx={r * .3} cy={r * .4} r={r} fill="#00000022" />
+      <image href={big ? treeLg : treeSm} x={-sz / 2} y={-sz / 2} width={sz} height={sz} />
     </g>
   );
 }
@@ -77,10 +68,9 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
     for (let t = 0; t <= L + 1; t += .05) samples.push(roadAt(pts, t));
     const clear = (x, y, gap) => samples.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > gap * gap);
     const trees = [], flowers = [], ponds = [], rocks = [];
-    const greens = [['#3f7a3a', '#4f8d3f', '#6aa64f'], ['#2f6b3a', '#3f7d45', '#5b9a5a'], ['#5d9a45', '#76ad4b', '#96c46a']];
     for (let k = 0; k < L * 40; k++) {
       const x = R() * (W + 2 * X0) - X0, y = R() * H, r = 12 + R() * 16;
-      if (clear(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, c: greens[(R() * 3) | 0] });
+      if (clear(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, big: R() < .5, rot: R() * 360 });
     }
     const petals = ['#ff7aa8', '#ffffff', '#b07cff', '#ffa23a', '#ffd23f', '#ff5a5a'];
     for (let k = 0; k < L * 26; k++) {
@@ -96,9 +86,9 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
   }, [L, H, pts]);
 
   // Car rests just before the next level; after a fresh pass it drives there from the old spot.
-  const carTo = current - .4;
+  const carTo = current - .45;
   const fresh = driveFrom === current - 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [carT, setCarT] = useState(fresh ? driveFrom - .4 : carTo);
+  const [carT, setCarT] = useState(fresh ? driveFrom - .45 : carTo);
   const car = roadAt(pts, carT + 1);
   const [sel, setSel] = useState(Math.min(current, L - 1));
   const box = useRef(null), svg = useRef(null);
@@ -123,7 +113,7 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
   useEffect(() => {
     if (!fresh) return;
     let raf, t0;
-    const from = driveFrom - .4;
+    const from = driveFrom - .45;
     const step = (now) => {
       t0 ??= now;
       const k = Math.min((now - t0) / 1800, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -145,9 +135,6 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
       <div className="rm-scroll" ref={box}>
         <svg ref={svg} className="rm-svg" viewBox={`${-pad} 0 ${W + 2 * pad} ${H}`} role="img" aria-label="نقشه مرحله‌ها">
           <defs>
-            <linearGradient id="rm-paint" x1="0" x2="1"><stop offset="0" stopColor="#c9302a" /><stop offset=".35" stopColor="#ff5a4e" /><stop offset=".65" stopColor="#ff5a4e" /><stop offset="1" stopColor="#c9302a" /></linearGradient>
-            <linearGradient id="rm-roof" x1="0" x2="1"><stop offset="0" stopColor="#d9362f" /><stop offset=".5" stopColor="#ff6b5f" /><stop offset="1" stopColor="#d9362f" /></linearGradient>
-            <linearGradient id="rm-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5b7894" /><stop offset=".5" stopColor="#1d2b3a" /><stop offset="1" stopColor="#13202c" /></linearGradient>
             <radialGradient id="rm-pond"><stop offset=".6" stopColor="#5fb3d9" /><stop offset="1" stopColor="#3f8fbf" /></radialGradient>
             <filter id="rm-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
             <pattern id="rm-check" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff" /><rect width="6" height="6" fill="#23262c" /><rect x="6" y="6" width="6" height="6" fill="#23262c" /></pattern>
@@ -160,7 +147,7 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           {scenery.flowers.map((f, k) => (
             <g key={k}>{Array.from({ length: f.n }, (_, j) => <circle key={j} cx={f.x + Math.cos(j * 2.2) * 6} cy={f.y + Math.sin(j * 2.2) * 6} r="2.6" fill={f.c} />)}</g>
           ))}
-          {scenery.rocks.map((r, k) => <circle key={k} cx={r.x} cy={r.y} r={r.r} fill="#c4baa6" stroke="#a89e8a" strokeWidth="1" />)}
+          {scenery.rocks.map((r, k) => <image key={k} href={ROCKS[k % 3]} x={r.x - r.r * 1.6} y={r.y - r.r * 1.3} width={r.r * 3.2} height={r.r * 2.6} />)}
 
           <path d={d} className="rm-shoulder" />
           <path d={d} className="rm-edge" />
@@ -169,11 +156,12 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
 
           <g transform={`translate(${fin.x} ${fin.y}) rotate(${fin.deg})`}><rect x="-31" y="-9" width="62" height="18" fill="url(#rm-check)" /></g>
 
-          {levels.map((lv, i) => lv.k === 0 && i > 0 && (() => {
-            const p = roadAt(pts, i + .2);
-            return <g key={`t${i}`} className="rm-topic"><rect x={p.x - 78} y={p.y - 13} width="156" height="26" rx="13" /><text x={p.x} y={p.y + 5}>{lv.topic.name}</text></g>;
+          {levels.map((lv, i) => lv.k === 0 && (() => {
+            // topic name painted on the asphalt, sized to fit between the edge lines
+            const p = roadAt(pts, i + .25), w = Math.min(100, lv.topic.base.length * 6.4 + 18);
+            return <g key={`t${i}`} className="rm-topic" transform={`translate(${p.x} ${p.y})`}>
+              <rect x={-w / 2} y="-11" width={w} height="22" rx="11" /><text y="4" textLength={lv.topic.base.length * 6.4 > 82 ? 82 : undefined} lengthAdjust="spacingAndGlyphs">{lv.topic.base}</text></g>;
           })())}
-          {(() => { const p = roadAt(pts, .2); return <g className="rm-topic"><rect x={p.x - 78} y={p.y - 13} width="156" height="26" rx="13" /><text x={p.x} y={p.y + 5}>{levels[0].topic.name}</text></g>; })()}
 
           {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
 
