@@ -22,27 +22,99 @@ export function distractors(sign, signs) {
   return [...new Set([...near, ...sameCat, ...shuffle(others)])].slice(0, 3);
 }
 
-export function signQuestion(sign, signs) {
+export function signQuestion(sign, signs, byImage = Math.random() < 0.3) {
   const opts = shuffle([sign, ...distractors(sign, signs)]);
-  const byImage = Math.random() < 0.3;
   return {
     kind: byImage ? 'pick-image' : 'pick-name',
     text: byImage ? `کدام تابلو «${sign.name_fa}» را نشان می‌دهد؟` : 'این تابلو بیانگر چیست؟',
-    sign, opts, answer: opts.indexOf(sign),
+    id: sign.code, sign, opts, answer: opts.indexOf(sign),
   };
 }
 
 export function ruleQuestion(q) {
   const order = shuffle([0, 1, 2, 3]);
-  return { kind: 'rule', text: q.q, opts: order.map((i) => q.o[i]), answer: order.indexOf(q.a), why: q.why, ref: q.ref };
+  return { kind: 'rule', id: q.q, text: q.q, opts: order.map((i) => q.o[i]), answer: order.indexOf(q.a), why: q.why, ref: q.ref };
 }
 
-export function buildSet(mode, signs, rules) {
+// miss = { signs: [code], rules: [question text] } from the learner's saved mistakes
+export function buildSet(mode, signs, rules, miss = { signs: [], rules: [] }) {
+  if (mode === 'mistakes') {
+    const sq = signs.filter((s) => miss.signs.includes(s.code)).map((s) => signQuestion(s, signs));
+    const rq = rules.filter((r) => miss.rules.includes(r.q)).map(ruleQuestion);
+    return shuffle([...sq, ...rq]);
+  }
   if (mode === 'exam') {
     const sq = shuffle(signs).slice(0, EXAM.signShare).map((s) => signQuestion(s, signs));
     const rq = shuffle(rules).slice(0, EXAM.count - EXAM.signShare).map(ruleQuestion);
     return shuffle([...sq, ...rq]);
   }
-  if (mode === 'signs') return shuffle(signs).slice(0, 30).map((s) => signQuestion(s, signs));
+  if (mode === 'signs') return shuffle(signs).map((s) => signQuestion(s, signs));
   return shuffle(rules).map(ruleQuestion);
 }
+
+// ---------- learning road: topics split into short levels, easy → hard ----------
+const RULE_TOPICS = [
+  { name: 'گواهی‌نامه و مدارک', icon: 1168, signs: [1168, 4810, 1010], test: (a) => a <= 42 || a === 199 },
+  { name: 'تجهیزات و معاینه فنی', icon: 4458, signs: [4458, 3416, 1500], test: (a) => a <= 86 || a === 100 },
+  { name: 'تصادف و خرابی در راه', icon: 3100, signs: [3100, 3733, 3218], test: (a) => a <= 99 || (a >= 113 && a <= 115) },
+  { name: 'چراغ، علامت دست و مأمور', icon: 3416, signs: [3416, 3413, 1168, 4810], test: (a) => (a >= 101 && a <= 112) || (a >= 146 && a <= 151) },
+  { name: 'سرعت و خط عبور', icon: 1500, signs: [1500, 1540, 3220, 4820], test: (a) => (a >= 116 && a <= 131) || a === 174 },
+  { name: 'سبقت', icon: 1400, signs: [1400, 1410], test: (a) => a >= 132 && a <= 135 },
+  { name: 'حق تقدم', icon: 1013, signs: [1013, 1030, 1040, 1043], test: (a) => (a >= 136 && a <= 145) || a === 161 || a === 162 || (a >= 195 && a <= 197) },
+  { name: 'گردش و توقف', icon: 1200, signs: [1200, 1202, 4310], test: (a) => a >= 152 && a <= 164 },
+  { name: 'موتور و دوچرخه', icon: 1108, signs: [1108, 1107, 3510], test: (a) => (a >= 165 && a <= 173) || a === 194 },
+  { name: 'رفتار درست راننده', icon: 1010, signs: [1010, 4710, 4720], test: () => true },
+];
+const SIGN_TOPICS = [
+  { name: 'تابلوهای اخطاری', cat: 'اخطاری', icon: 3510 },
+  { name: 'تابلوهای انتظامی', cat: 'انتظامی', icon: 1010 },
+  { name: 'تابلوهای اخباری', cat: 'اخباری', icon: 4310 },
+];
+const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+// Like chunk, but a short tail joins the previous level so no level is tiny.
+const levelChunks = (a, n) => {
+  const c = chunk(a, n);
+  if (c.length > 1 && c.at(-1).length < n / 2) c.splice(-2, 2, [...c.at(-2), ...c.at(-1)]);
+  return c;
+};
+// Shorter questions and answers read faster, so they come first; a cheap stand-in for difficulty.
+const ease = (r) => r.q.length + r.o.reduce((t, o) => t + o.length, 0);
+
+export function buildRoad(signs, rules) {
+  const topics = [];
+  const ruleSets = RULE_TOPICS.map(() => []);
+  for (const r of rules) ruleSets[RULE_TOPICS.findIndex((t) => t.test(r.ref))].push(r);
+  const ruleTopics = RULE_TOPICS.map((t, i) => ({ name: t.name, icon: t.icon, signs: t.signs, kind: 'rule', items: ruleSets[i].sort((a, b) => ease(a) - ease(b)) }))
+    .filter((t) => t.items.length);
+  // A sign category is ~100 signs; cut it into parts of ≤32 so sign stretches stay short.
+  const signTopics = SIGN_TOPICS.flatMap((t) => {
+    const all = signs.filter((s) => s.category === t.cat).sort((a, b) => a.code - b.code);
+    const parts = Math.ceil(all.length / 32), size = Math.ceil(all.length / parts);
+    return chunk(all, size).map((items, i) => ({ name: parts > 1 ? `${t.name} (${'۱۲۳۴۵'[i]})` : t.name, kind: 'sign', icon: t.icon, items }));
+  });
+  // Alternate signs and rules so the road never runs one long stretch of the same thing.
+  const order = [];
+  for (let i = 0; i < Math.max(ruleTopics.length, signTopics.length); i++) {
+    if (signTopics[i]) order.push(signTopics[i]);
+    if (ruleTopics[i]) order.push(ruleTopics[i]);
+  }
+  let n = 0;
+  for (const t of order) {
+    topics.push({ ...t, levels: levelChunks(t.items, t.kind === 'rule' ? 5 : 8).map((items, k) => ({
+      id: n++, items, kind: t.kind,
+      // the sign that marks this level on the road: its first sign, or one tied to the rule topic
+      icon: t.kind === 'sign' ? items[0].code : t.signs[k % t.signs.length],
+    })) });
+  }
+  return topics;
+}
+
+export function levelSet(level, signs) {
+  if (level.kind === 'rule') return level.items.map(ruleQuestion);
+  // name → picture is easier than picture → name, so the second half of a level asks the harder way round.
+  return level.items.map((s, i) => {
+    return signQuestion(s, signs, i >= level.items.length / 2);
+  });
+}
+
+export const stars = (right, total) => (right === total ? 3 : right >= total - 1 ? 2 : right / total >= 0.7 ? 1 : 0);
