@@ -368,7 +368,8 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .r3-stars i.on { color: #ffb300; }
 .r3-card md-filled-button { grid-column: 1 / -1; height: 52px; --md-filled-button-label-text-weight: 800; }
 .r3-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-.r3-actions md-outlined-button { height: 52px; --md-outlined-button-label-text-weight: 700; }
+.r3-actions md-filled-button { grid-column: auto; }
+.r3-actions md-outlined-button { height: 52px; --md-outlined-button-label-text-weight: 700; --md-outlined-button-label-text-color: var(--on-surface); --md-outlined-button-outline-color: var(--on-surface); }
 .r3-lock { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--on-surface-variant); font-size: .92rem; }
 .mode:not(.wide) { flex-direction: column; align-items: flex-start; gap: 10px; }
 

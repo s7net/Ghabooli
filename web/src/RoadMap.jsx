@@ -71,19 +71,6 @@ function Pond({ x, y, rx, ry, rot }) {
   );
 }
 
-function House({ x, y, w, h, rot, roof }) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <rect x={-w / 2 + 5} y={-h / 2 + 7} width={w} height={h} rx="3" fill="#00000030" />
-      <rect x={-w / 2 - 3} y={-h / 2 - 3} width={w + 6} height={h + 6} rx="4" fill="#d8c9a3" />
-      <path d={`M${-w / 2} ${-h / 2} H${w / 2} L${w / 2 - h / 2} 0 H${-w / 2 + h / 2}Z`} fill={roof[0]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" />
-      <path d={`M${-w / 2} ${h / 2} H${w / 2} L${w / 2 - h / 2} 0 H${-w / 2 + h / 2}Z`} fill={roof[1]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" />
-      <path d={`M${-w / 2} ${-h / 2} L${-w / 2 + h / 2} 0 L${-w / 2} ${h / 2}Z M${w / 2} ${-h / 2} L${w / 2 - h / 2} 0 L${w / 2} ${h / 2}Z`} fill={roof[1]} stroke="#23262c" strokeWidth="2" strokeLinejoin="round" opacity=".85" />
-      <rect x={w / 5} y={-h / 2 + 2} width="6" height="7" fill="#9b6b4a" stroke="#23262c" strokeWidth="1.5" />
-    </g>
-  );
-}
-
 function Bush({ x, y, r, rot }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
@@ -161,7 +148,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
     const R = rand(11), samples = [], taken = [];
     for (let t = 0; t <= L + 1; t += .05) samples.push(roadAt(pts, t));
     const clear = (x, y, gap) => samples.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > gap * gap);
-    // keeps big props (houses, ponds, trees) from piling on each other
+    // keeps big props (ponds, trees, bushes) from piling on each other
     const free = (x, y, gap, r) => clear(x, y, gap) && taken.every((o) => (o.x - x) ** 2 + (o.y - y) ** 2 > (o.r + r) ** 2);
     const take = (o, r) => (taken.push({ x: o.x, y: o.y, r }), o);
     const rx = () => R() * (W + 2 * X0) - X0;
@@ -183,12 +170,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
       else fences.push(Array.from({ length: 9 }, (_, j) => beside(i + 1.25 + j * .0625, 50, dir)));
     }
 
-    const ponds = [], houses = [], trees = [], bushes = [], flowers = [], rocks = [], patches = [], clouds = [], birds = [];
-    const roofs = [['#d9573f', '#b8432f'], ['#4f8fd6', '#3d73b3'], ['#e3a13a', '#c3842a'], ['#8a5fc7', '#6f4aa6']];
-    for (let k = 0; k < L * 3; k++) {
-      const x = rx(), y = R() * H;
-      if (free(x, y, 110, 46)) houses.push(take({ x, y, w: 46 + R() * 16, h: 34 + R() * 10, rot: (R() - .5) * 30, roof: roofs[(R() * 4) | 0] }, 40));
-    }
+    const ponds = [], trees = [], bushes = [], flowers = [], rocks = [], patches = [], clouds = [], birds = [];
     for (let k = 0; k < L / 1.2; k++) {
       const x = rx(), y = R() * H, r = 30 + R() * 26;
       if (free(x, y, 70 + r, r)) ponds.push(take({ x, y, rx: r, ry: r * (.55 + R() * .2), rot: R() * 40 - 20 }, r));
@@ -210,7 +192,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
     for (let k = 0; k < L * 5; k++) patches.push({ x: rx(), y: R() * H, rx: 50 + R() * 90, ry: 30 + R() * 50, rot: R() * 180, light: R() < .5 });
     for (let k = 0; k < L / 2.5; k++) clouds.push({ x: rx(), y: R() * H, s: .8 + R() * .7, dur: 50 + R() * 40, delay: -R() * 60 });
     for (let k = 0; k < L / 3; k++) birds.push({ x: rx(), y: R() * H, dur: 18 + R() * 14, delay: -R() * 30, flip: R() < .5 });
-    return { trees, flowers, ponds, rocks, houses, bushes, patches, fences, lamps, clouds, birds };
+    return { trees, flowers, ponds, rocks, bushes, patches, fences, lamps, clouds, birds };
   }, [L, H, pts]);
 
   // Car rests just before the next level; after a fresh pass it drives there from the old spot.
@@ -308,7 +290,6 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
           })())}
 
           {scenery.fences.map((f, k) => <Fence key={k} pts={f} />)}
-          {scenery.houses.map((h, k) => <House key={k} {...h} />)}
           {scenery.bushes.map((b, k) => <Bush key={k} {...b} />)}
           {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
           {scenery.lamps.map((l, k) => <Lamp key={k} {...l} />)}
