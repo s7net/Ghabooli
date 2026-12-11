@@ -593,3 +593,48 @@ button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-icon-bu
 .burst i:nth-child(3n + 1) { background: #3d7be2; }
 @keyframes burst { 15% { opacity: 1; } to { opacity: 0; transform: rotate(var(--a)) translateY(-110px); } }
 @media (prefers-reduced-motion: reduce) { .burst { display: none; } .opt.wrong { animation: none; } }
+
+/* ---------- full exam as a simulation ---------- */
+.road li.picked { background: #9aa0aa; }
+.opt.picked { background: var(--primary-container, #ffe7a3); outline: 3px solid var(--primary); outline-offset: -3px; }
+.opt.picked .key { background: var(--on-surface); color: var(--surface); }
+.exam-ctrl { display: flex; gap: 8px; width: 100%; }
+.exam-ctrl > * { flex: 1; height: 52px; }
+.exam-ctrl md-filled-button { flex: 1.4; }
+.exam-nav { margin-top: 18px; }
+.exam-nav p { margin: 0 0 10px; color: var(--on-surface-variant); font-size: .9rem; text-align: center; }
+.exam-nav ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+.exam-nav button { all: unset; box-sizing: border-box; width: 100%; height: 40px; display: grid; place-items: center; border-radius: 12px; cursor: pointer; font-weight: 800; background: var(--surface-container); color: var(--on-surface-variant); }
+.exam-nav button.done { background: #3a3f48; color: #fff; }
+.exam-nav button.now { outline: 3px solid var(--primary); outline-offset: 1px; }
+.exam-nav button:focus-visible { outline: 3px solid var(--on-surface); }
+
+.review-title { margin: 26px 0 0; font-size: 1rem; font-weight: 800; }
+.review li { display: block; padding: 0; }
+.review details > summary { display: flex; gap: 12px; align-items: center; padding: 10px 12px; cursor: pointer; list-style: none; }
+.review details > summary::-webkit-details-marker { display: none; }
+.review details > summary::after { content: '▾'; margin-inline-start: auto; color: var(--on-surface-variant); transition: rotate .2s; }
+.review details[open] > summary::after { rotate: 180deg; }
+.review details > p { margin: 0; padding: 0 16px 10px; line-height: 1.9; }
+.review details > p:last-child { padding-bottom: 14px; }
+.review em { display: block; font-style: normal; font-size: .85rem; color: #b3261e; }
+
+/* ---------- daily goal chip ---------- */
+.streak.today { background: linear-gradient(to left, #ffffff calc(var(--g, 0) * 100%), #ffffff59 0); color: #23262c; }
+.streak.today.met { background: #c9efd6; color: #14532d; }
+
+/* ---------- support and recovery ---------- */
+.support .sup-card { margin: 0 0 14px; padding: 18px; border-radius: 24px; background: var(--surface-container); display: grid; gap: 10px; justify-items: start; }
+.sup-card h2 { margin: 0; font-size: 1.1rem; font-weight: 900; }
+.sup-card p { margin: 0; line-height: 1.85; }
+.sup-card hr { width: 100%; border: 0; border-top: 1px solid var(--outline-variant); margin: 6px 0; }
+.sup-row { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.sup-row > * { flex: 1 1 160px; height: 48px; }
+.sup-label { font-weight: 700; font-size: .92rem; }
+.sup-code { width: 100%; box-sizing: border-box; font: 500 .85rem ui-monospace, monospace; resize: vertical; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--outline-variant); background: var(--surface-container-low); color: inherit; }
+.sup-note { color: var(--on-surface-variant); font-size: .85rem; }
+.sup-msg { margin: 0 0 14px; padding: 12px 16px; border-radius: 18px; background: #23262c; color: #fff; line-height: 1.8; }
+.sup-link { color: var(--on-surface); font-weight: 800; }
+.faq { width: 100%; border-top: 1px solid var(--outline-variant); padding: 10px 0 2px; }
+.faq summary { cursor: pointer; font-weight: 800; }
+.faq p { margin: 8px 0 4px; color: var(--on-surface-variant); }

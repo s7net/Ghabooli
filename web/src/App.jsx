@@ -5,9 +5,9 @@ import { ruleFor } from './signs-explain.js';
 import { EXAM, TOPICS, buildRoad, buildSet, levelSet, ruleQuestion, sceneQuestion, shuffle, signQuestion, stageSet, stars, topicOf, usableSigns } from './questions.js';
 import { SCENES } from './scenes.js';
 import { SCENE_STAGES } from './scenes.js';
-import { answeredToday, backup, count, due, dueCount, resetProgress, restore, review, streak, touchStreak } from './progress.js';
+import { GOALS, answeredToday, count, due, dueCount, goal, resetProgress, review, setGoal, streak, touchStreak } from './progress.js';
 import Scene from './Scene.jsx';
-import { Cards, Junction, Library, Licence, Ready } from './Extras.jsx';
+import { Cards, Junction, Library, Licence, Ready, Support } from './Extras.jsx';
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
 
@@ -82,9 +82,9 @@ const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY))
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
-const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کتابخونه تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم' };
+const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کتابخونه تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم', support: 'پشتیبانی و بازیابی' };
 const MODE_TITLES = { exam: 'آزمون کامل', quick: 'آزمون سریع', mistakes: 'مرور امروز', retry: 'تمرین اشتباه‌ها', scenes: 'حق تقدم', topic: 'تمرین موضوعی' };
-const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes']; // screens that are not a run of questions
+const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes', 'support']; // screens that are not a run of questions
 export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : run.stage != null ? `/scenes/${run.stage + 1}` : `/${run.mode}`);
 const topicSet = (name) => shuffle([...signs.map((x) => signQuestion(x, signs)), ...rules.map(ruleQuestion), ...SCENES.map(sceneQuestion)].filter((q) => topicOf(q) === name)).slice(0, 12);
 const stageRun = (n) => ({ ...newRun('scenes', stageSet(n)), stage: n });
@@ -170,8 +170,16 @@ export default function App() {
   const picked = run?.answers[run.i];
   const q = run?.qs[run.i];
   const steps = picked != null ? lesson(q, picked) : [];
-  const learned = picked != null && (steps.at(-1).t !== 'retry' || fixed); // a wrong answer must be re-picked first
+  // the full exam works like the real one: no feedback until the end, move between questions, change answers
+  const blind = run?.mode === 'exam';
+  const learned = !blind && picked != null && (steps.at(-1).t !== 'retry' || fixed); // a wrong answer must be re-picked first
+  const go = (i) => setRun((r) => ({ ...r, i: Math.min(Math.max(i, 0), r.qs.length - 1) }));
   const answer = (i) => {
+    if (blind) {
+      setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
+      if (run.i < run.qs.length - 1 && picked == null) setTimeout(() => setRun((r) => (r.answers[r.i] === i ? { ...r, i: r.i + 1 } : r)), 350);
+      return;
+    }
     if (picked != null) return;
     review(q, i !== q.answer);
     count(topicOf(q), i === q.answer);
@@ -199,6 +207,18 @@ export default function App() {
       }
     }
   };
+  const finish = () => {
+    const open = run.qs.length - run.answers.filter((a) => a != null).length;
+    if (confirm(open ? `${fa(open)} سؤال رو جواب ندادی و غلط حساب می‌شه. آزمون تموم بشه؟` : 'آزمون تموم بشه و نتیجه رو ببینی؟')) setDone(true);
+  };
+  // an exam is marked once it ends (by the button or the clock): progress learns from every answer at that point
+  useEffect(() => {
+    if (!blind || !done || run.graded) return;
+    run.qs.forEach((q, k) => { const a = run.answers[k]; if (a == null) return; review(q, a !== q.answer); count(topicOf(q), a === q.answer); });
+    if (run.answers.some((a) => a != null)) setStreak(touchStreak() && streak());
+    setMiss(loadMiss()); setToday(answeredToday());
+    setRun((r) => ({ ...r, graded: true }));
+  }, [blind, done, run?.graded]);
   const home = () => setView('home');
   const firstOpen = () => road.flatMap((t) => t.levels).findIndex((l) => !(prog[l.id] >= 1));
   const playLevel = (l, over = false) => {
@@ -218,7 +238,8 @@ export default function App() {
     if (!run || done) return;
     const onKey = (e) => {
       const k = '1234'.indexOf(e.key) + 1 || '۱۲۳۴'.indexOf(e.key) + 1;
-      if (k && picked == null) answer(k - 1);
+      if (k && (picked == null || blind)) answer(k - 1);
+      else if (blind && e.key === 'Enter') { e.preventDefault(); go(run.i + 1); }
       else if (e.key === 'Enter' && learned) { e.preventDefault(); next(); }
     };
     document.addEventListener('keydown', onKey);
@@ -261,30 +282,57 @@ export default function App() {
       </header>}
 
       <main className={`shell s-${screen}`} aria-live="polite">
-        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : ['cards', 'signs', 'ready', 'licence', 'scenes'].includes(m) ? setView(m) : start(m))}
+        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : VIEWS.includes(m) ? setView(m) : start(m))}
           misses={missCount(miss)} done={passed} total={LEVELS.length} days={days} today={today}
           stagesDone={Object.values(best).filter((b) => b > 0).length} />}
         {screen === 'cards' && <Cards signs={signs} img={img} explain={ruleFor} onBack={home} onReview={(sign, wrong) => { review({ kind: 'pick-name', id: sign.code }, wrong); count(topicOf({ kind: 'pick-name', sign }), !wrong); setStreak(touchStreak() && streak()); }} />}
         {screen === 'scenes' && <Junction stages={SCENE_STAGES} best={best} signUrl={byCode} onPlay={playStage} onBack={home} />}
+        {screen === 'support' && <Support onBack={home} />}
         {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} first={openSign} />}
         {screen === 'ready' && <Ready topics={TOPICS} onBack={home} onStart={(m) => (m === 'road' ? setView('road') : start(m))}
           onTopic={(name) => { start('topic', topicSet(name)); setRun((r) => ({ ...r, topic: name })); }}
           onReset={() => { resetProgress(); location.assign('/'); }} />}
         {screen === 'licence' && <Licence left={LEVELS.length - passed} onBack={home} onRoad={() => setView('road')} />}
-        {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
+        {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer} blind={blind}
           steps={steps} fixed={fixed} onFixed={() => setFixed(true)}
-          nextBtn={learned && <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>} />}
+          nav={blind && <ExamNav run={run} onGo={go} />}
+          nextBtn={blind ? <ExamControls run={run} onGo={go} onFinish={finish} /> : learned && <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>} />}
         {screen === 'result' && <Result run={run} used={EXAM.minutes * 60 - Math.max(left, 0)} onHome={leave} onRetry={(wrong) => start('retry', shuffle(wrong))}
           onAgain={() => (run.level ? playLevel(run.level) : playStage(run.stage))}
           onNext={run.stage != null && run.stage < SCENE_STAGES.length - 1 ? () => playStage(run.stage + 1) : null} />}
       </main>
 
-      {screen === 'question' && learned && (
+      {screen === 'question' && (learned || blind) && (
         <div className="dock"><div className="dock-inner">
-          <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>
+          {blind ? <ExamControls run={run} onGo={go} onFinish={finish} /> : <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>}
         </div></div>
       )}
     </>
+  );
+}
+
+// exam: previous / next / finish, and a numbered sheet to jump to any question
+function ExamControls({ run, onGo, onFinish }) {
+  return (
+    <div className="exam-ctrl">
+      <md-filled-tonal-button onClick={() => onGo(run.i - 1)} disabled={run.i === 0}>قبلی</md-filled-tonal-button>
+      {run.i < run.qs.length - 1 && <md-filled-tonal-button onClick={() => onGo(run.i + 1)}>بعدی</md-filled-tonal-button>}
+      <md-filled-button onClick={onFinish}>پایان آزمون</md-filled-button>
+    </div>
+  );
+}
+function ExamNav({ run, onGo }) {
+  const left = run.qs.length - run.answers.filter((a) => a != null).length;
+  return (
+    <nav className="exam-nav" aria-label="رفتن به سؤال">
+      <p>{left ? `${fa(left)} سؤال بی‌جواب` : 'به همه جواب دادی'}، تا آخر آزمون می‌تونی جواب‌ها رو عوض کنی.</p>
+      <ol>
+        {run.qs.map((_, k) => (
+          <li key={k}><button className={`${run.answers[k] != null ? 'done' : ''} ${k === run.i ? 'now' : ''}`} aria-current={k === run.i ? 'step' : undefined}
+            aria-label={`سؤال ${fa(k + 1)}${run.answers[k] != null ? '، جواب داده شده' : ''}`} onClick={() => onGo(k)}>{fa(k + 1)}</button></li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -293,7 +341,7 @@ function Road({ run, now = true }) {
     <ol className="road" aria-label="پیشرفت آزمون">
       {run.qs.map((q, i) => {
         const a = run.answers[i];
-        const s = a == null ? (now && i === run.i ? 'now' : '') : a === q.answer ? 'right' : 'wrong';
+        const s = a == null ? (now && i === run.i ? 'now' : '') : run.mode === 'exam' && now ? (i === run.i ? 'now' : 'picked') : a === q.answer ? 'right' : 'wrong';
         return <li key={i} className={s} />;
       })}
     </ol>
@@ -321,12 +369,14 @@ function Wheel() {
 function Home({ onStart, misses, done, total, days, today, stagesDone }) {
   const [muted, setMuted] = useState(sound.isMuted);
   const online = useOnline();
+  const [, bump] = useState(0);
+  useEffect(() => { const f = () => bump((n) => n + 1); addEventListener('ghabooli-goal', f); return () => removeEventListener('ghabooli-goal', f); }, []);
   const install = useInstall();
   const modes = [
     { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} مرحله از ${fa(total)} رد شده، ادامه بده` : `${fa(total)} مرحله، از آسون به سخت`, primary: true, wide: true },
     { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال منتظر مرورن` : 'امروز چیزی برای مرور نیست', off: !misses },
     { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال، حدود ۵ دقیقه` },
-    { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
+    { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `مثل آزمون واقعی: ${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
     { mode: 'scenes', code: 1013, title: 'حق تقدم', sub: stagesDone ? `${fa(stagesDone)} از ${fa(SCENE_STAGES.length)} مرحله رد شده` : `${fa(SCENE_STAGES.length)} مرحله تصویری` },
     { mode: 'cards', code: 3510, title: 'فلش‌کارت تابلوها', sub: 'ببین، حدس بزن، برگردون' },
     { mode: 'signs', code: 4310, title: 'کتابخونه تابلوها', sub: 'همه تابلوها با توضیح' },
@@ -343,7 +393,7 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
           <span className={`streak ${days.today ? 'on' : ''}`} title={`بهترین: ${fa(days.best)} روز`}>
             <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم` : 'امروز شروع کن'}
           </span>
-          {today > 0 && <span className="streak today">امروز {fa(today)} سؤال</span>}
+          <span className={`streak today ${today >= goal() ? 'met' : ''}`} style={{ '--g': Math.min(today / goal(), 1) }}>امروز {fa(today)} از {fa(goal())} سؤال</span>
           {!online && <span className="streak off">بدون اینترنت</span>}
           <md-icon-button aria-label={muted ? 'روشن کردن صدا' : 'قطع صدا'} onClick={() => setMuted(sound.toggleMute())}><Svg d={muted ? Icon.mute : Icon.volume} /></md-icon-button>
           {install && <md-filled-tonal-button className="install" onClick={install}>{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</md-filled-tonal-button>}
@@ -358,7 +408,7 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
           </button>
         ))}
       </div>
-      <Settings />
+      <Settings onSupport={() => onStart('support')} />
     </section>
   );
 }
@@ -376,33 +426,18 @@ const useOnline = () => {
 // bigger text, backup to a file and back, and the honest small print
 const TEXT_KEY = 'ghabooli.text';
 document.documentElement.classList.toggle('big', localStorage.getItem(TEXT_KEY) === '1');
-function Settings() {
+function Settings({ onSupport }) {
   const [big, setBig] = useState(() => localStorage.getItem(TEXT_KEY) === '1');
-  const [msg, setMsg] = useState('');
-  const file = useRef(null);
+  const [g, setG] = useState(goal);
   const toggleBig = () => { const b = !big; setBig(b); localStorage.setItem(TEXT_KEY, b ? '1' : '0'); document.documentElement.classList.toggle('big', b); };
-  const save = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup())], { type: 'application/json' }));
-    a.download = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
-    a.click(); URL.revokeObjectURL(a.href);
-    setMsg('فایل پشتیبان ذخیره شد. روی گوشی یا کامپیوتر دیگه با «برگردوندن» بازش کن.');
-  };
-  const load = async (e) => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    try { restore(JSON.parse(await f.text())); location.assign('/'); }
-    catch { setMsg('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که با «ذخیره پیشرفت» ساختی.'); }
-  };
+  const nextGoal = () => { const n = GOALS[(GOALS.indexOf(g) + 1) % GOALS.length]; setGoal(n); setG(n); dispatchEvent(new Event('ghabooli-goal')); };
   return (
     <footer className="settings">
       <div className="set-row">
+        <button onClick={nextGoal}>هدف روزانه: {fa(g)} سؤال</button>
         <button onClick={toggleBig} aria-pressed={big}>{big ? 'متن معمولی' : 'متن بزرگ‌تر'}</button>
-        <button onClick={save}>ذخیره پیشرفت</button>
-        <button onClick={() => file.current.click()}>برگردوندن پیشرفت</button>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={load} />
+        <button onClick={onSupport}>پشتیبانی و بازیابی</button>
       </div>
-      {msg && <p className="set-msg" role="status">{msg}</p>}
       <p className="fine">قبولی یک اپ آموزشی مستقله و ربطی به پلیس راهور نداره. سؤال‌ها از متن آیین‌نامه راهنمایی و رانندگی و تابلوهای استاندارد ملی ۱۴۸۱۵-۱ ساخته شدن، نه از بانک سؤال رسمی.</p>
     </footer>
   );
@@ -422,20 +457,20 @@ function useInstall() {
   return ev && (async () => { ev.prompt(); await ev.userChoice; installEvent = null; setEv(null); });
 }
 
-function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
+function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn, blind, nav }) {
   const answered = picked != null;
   const firstOpt = useRef(null), latest = useRef(null);
   useEffect(() => { firstOpt.current?.focus({ preventScroll: true }); }, []);
   // the lesson takes the options' place, after a short beat to show which one was right
   const [swap, setSwap] = useState(false);
   useEffect(() => {
-    if (!answered) return setSwap(false);
+    if (!answered || blind) return setSwap(false);
     const t = setTimeout(() => setSwap(true), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550);
     return () => clearTimeout(t);
   }, [answered]);
   useEffect(() => { if (swap) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [swap]);
 
-  const state = (i) => !answered ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
+  const state = (i) => blind ? (i === picked ? 'picked' : '') : !answered ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
   const label = (o) => (q.sign ? o.name_fa : o);
   const grid = q.kind === 'pick-image';
 
@@ -453,7 +488,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
       {!swap && <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
         {q.opts.map((o, i) => (
           <li key={i}>
-            <button ref={i === 0 ? firstOpt : null} className={`opt ${state(i)}`} disabled={answered}
+            <button ref={i === 0 ? firstOpt : null} className={`opt ${state(i)}`} disabled={answered && !blind}
               role="radio" aria-checked={picked === i} aria-label={grid ? `گزینه ${fa(i + 1)}` : undefined}
               onClick={() => onAnswer(i)}>
               <span className="key">{fa(i + 1)}</span>
@@ -475,6 +510,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
         </section>
       )}
       {nextBtn && <div className="q-next">{nextBtn}</div>}
+      {nav}
       </div>
     </section>
   );
@@ -581,13 +617,21 @@ function Result({ run, used, onHome, onRetry, onAgain, onNext }) {
           <ul>{byTopic.slice(0, 4).map(([t, n]) => <li key={t}><span>{t}</span><b>{fa(n)}</b></li>)}</ul>
         </div>
       )}
+      {wrong.length > 0 && <h3 className="review-title">اشتباه‌ها، روی هر کدوم بزن تا توضیحش رو ببینی</h3>}
       {wrong.length > 0 && (
         <ul className="review">
           {wrong.map((q, i) => (
             <li key={i}>
-              {q.sign && <span className="tile"><img src={img(q.sign)} alt="" /></span>}
-              {q.kind === 'scene' && <span className="tile scene-tile"><Scene scene={q.scene} signUrl={byCode} decorative /></span>}
-              <div>{q.text}<small>{q.sign ? q.sign.name_fa : q.opts[q.answer]}</small></div>
+              <details>
+                <summary>
+                  {q.sign && <span className="tile"><img src={img(q.sign)} alt="" /></span>}
+                  {q.kind === 'scene' && <span className="tile scene-tile"><Scene scene={q.scene} signUrl={byCode} decorative /></span>}
+                  <div>{q.text}<small>{q.sign ? q.sign.name_fa : q.opts[q.answer]}</small>
+                    {run.answers[run.qs.indexOf(q)] == null ? <em>جواب ندادی</em> : <em>جواب تو: {q.sign && q.kind === 'pick-image' ? 'تابلوی دیگه' : q.sign ? q.opts[run.answers[run.qs.indexOf(q)]].name_fa : q.opts[run.answers[run.qs.indexOf(q)]]}</em>}
+                  </div>
+                </summary>
+                {(q.sign ? ruleFor(q.sign) : q.why).split(/\n+/).map((t, k) => <p key={k}>{t}</p>)}
+              </details>
             </li>
           ))}
         </ul>

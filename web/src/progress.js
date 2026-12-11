@@ -84,16 +84,48 @@ export function answeredToday(now = Date.now()) { const t = read(TODAY_KEY, {});
 
 // ---- backup, restore, reset: everything the app keeps is under the "ghabooli." prefix ----
 const PREFIX = 'ghabooli.';
-const KEEP = ['ghabooli.mute', 'ghabooli.name', 'ghabooli.text']; // settings, not progress
-const ours = () => Object.keys(localStorage).filter((k) => k.startsWith(PREFIX));
-export const backup = () => ({ app: 'ghabooli', v: 1, data: Object.fromEntries(ours().map((k) => [k, localStorage.getItem(k)])) });
-// a restore file comes from outside: take only our keys, and only values that are valid JSON or plain flags
-export function restore(file) {
+const UNDO_KEY = 'ghabooli.undo'; // the state just before the last reset or restore, so either can be undone
+const KEEP = ['ghabooli.mute', 'ghabooli.name', 'ghabooli.text', 'ghabooli.goal']; // settings, not progress
+const ours = () => Object.keys(localStorage).filter((k) => k.startsWith(PREFIX) && k !== UNDO_KEY);
+export const backup = () => ({ app: 'ghabooli', v: 1, at: Date.now(), data: Object.fromEntries(ours().map((k) => [k, localStorage.getItem(k)])) });
+const keepUndo = () => localStorage.setItem(UNDO_KEY, JSON.stringify(backup()));
+
+// a restore file or code comes from outside: take only our keys, and only values that are valid JSON
+export function restore(file, { undoable = true } = {}) {
   if (file?.app !== 'ghabooli' || typeof file.data !== 'object' || !file.data) throw new Error('not a backup');
-  const ok = Object.entries(file.data).filter(([k, v]) => k.startsWith(PREFIX) && typeof v === 'string' && v.length < 1e6 && (() => { try { JSON.parse(v); return true; } catch { return false; } })());
+  const ok = Object.entries(file.data).filter(([k, v]) => k.startsWith(PREFIX) && k !== UNDO_KEY && typeof v === 'string' && v.length < 1e6 && (() => { try { JSON.parse(v); return true; } catch { return false; } })());
   if (!ok.length) throw new Error('empty backup');
+  if (undoable) keepUndo();
   ours().forEach((k) => localStorage.removeItem(k));
   ok.forEach(([k, v]) => localStorage.setItem(k, v));
   return ok.length;
 }
-export const resetProgress = () => ours().filter((k) => !KEEP.includes(k)).forEach((k) => localStorage.removeItem(k));
+export const resetProgress = () => { keepUndo(); ours().filter((k) => !KEEP.includes(k)).forEach((k) => localStorage.removeItem(k)); };
+export const undoInfo = () => { try { return JSON.parse(localStorage.getItem(UNDO_KEY))?.at || null; } catch { return null; } };
+export function undo() {
+  const u = JSON.parse(localStorage.getItem(UNDO_KEY));
+  restore(u, { undoable: false });
+  localStorage.removeItem(UNDO_KEY);
+}
+
+// a text code for moving progress between devices by copy and paste (no file needed)
+const CODE_HEAD = 'GHB1:';
+export function toCode() {
+  const b = backup();
+  // keep it short enough to paste in one chat message: skip the open screen and half-played levels (the file keeps them)
+  ['ghabooli.session', 'ghabooli.partial', 'ghabooli.mistakes'].forEach((k) => delete b.data[k]);
+  let bin = '';
+  new TextEncoder().encode(JSON.stringify(b)).forEach((x) => { bin += String.fromCharCode(x); }); // no spread: large saves overflow the call stack
+  return CODE_HEAD + btoa(bin);
+}
+export function fromCode(code) {
+  const t = code.trim();
+  if (!t.startsWith(CODE_HEAD)) throw new Error('not a code');
+  const bytes = Uint8Array.from(atob(t.slice(CODE_HEAD.length)), (c) => c.charCodeAt(0));
+  return restore(JSON.parse(new TextDecoder().decode(bytes)));
+}
+
+// ---- daily goal ----
+export const GOALS = [10, 20, 40];
+export const goal = () => Number(localStorage.getItem('ghabooli.goal')) || 20;
+export const setGoal = (n) => localStorage.setItem('ghabooli.goal', String(n));

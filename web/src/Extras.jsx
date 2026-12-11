@@ -1,7 +1,7 @@
 // Screens that are not a run of questions: flashcards, sign library, readiness, licence card.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from './questions.js';
-import { FULL, due, readiness } from './progress.js';
+import { FULL, backup, due, fromCode, readiness, restore, toCode, undo, undoInfo } from './progress.js';
 import Scene from './Scene.jsx';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
@@ -169,13 +169,15 @@ function drawCard(cv, name) {
   x.direction = 'rtl'; x.textAlign = 'right';
   x.fillStyle = '#ffd23f'; x.font = '900 64px Vazirmatn'; x.fillText('گواهی‌نامه قبولی', W - 60, 96);
   x.fillStyle = '#ffffffb0'; x.font = '600 26px Vazirmatn'; x.fillText('کارت یادگاری، مدرک رسمی نیست', W - 60, 132);
-  // steering wheel as the "photo"
+  // the app logo (wheel with a tick) as the "photo"
   x.save(); x.translate(200, 400);
   x.fillStyle = '#fff8e1'; round(-130, -150, 260, 300, 28); x.fill();
-  x.strokeStyle = '#23262c'; x.lineWidth = 22; x.beginPath(); x.arc(0, 0, 90, 0, Math.PI * 2); x.stroke();
-  x.lineWidth = 18; x.beginPath(); x.moveTo(-90, -6); x.quadraticCurveTo(0, -26, 90, -6); x.moveTo(0, 10); x.lineTo(0, 88); x.stroke();
-  x.fillStyle = '#23262c'; x.beginPath(); x.arc(0, 4, 28, 0, Math.PI * 2); x.fill();
-  x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(0, 4, 11, 0, Math.PI * 2); x.fill();
+  const disc = (r, c) => { x.fillStyle = c; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill(); };
+  disc(100, '#23262c');
+  x.strokeStyle = '#3b3f48'; x.lineWidth = 13; x.setLineDash([8, 7]); x.beginPath(); x.arc(0, 0, 84, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+  disc(66, '#efe9da');
+  x.strokeStyle = '#23262c'; x.lineWidth = 21; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(-31, 1); x.lineTo(-8, 24); x.lineTo(33, -19); x.stroke();
   x.restore();
   const row = (label, value, y) => {
     x.fillStyle = '#5c4a12'; x.font = '600 30px Vazirmatn'; x.fillText(label, W - 60, y);
@@ -247,6 +249,121 @@ export function Junction({ stages, best, signUrl, onPlay, onBack }) {
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+// ---------- support and recovery: where progress lives, backups, undo, fixing a stuck app, questions ----------
+const FAQ = [
+  ['پیشرفتم کجا ذخیره می‌شه؟', 'فقط روی همین مرورگر و همین دستگاه. هیچ حسابی نمی‌سازیم و چیزی به سرور فرستاده نمی‌شه. اگه داده‌های مرورگر رو پاک کنی یا حالت ناشناس باشی، پیشرفت هم پاک می‌شه؛ برای همین گاهی پشتیبان بگیر.'],
+  ['چطور پیشرفتم رو به گوشی دیگه ببرم؟', 'اینجا «کپی کد انتقال» رو بزن و کد رو برای خودت بفرست (مثلاً در پیام‌رسان). روی دستگاه دیگه همین صفحه رو باز کن، کد رو بچسبون و «وارد کردن کد» رو بزن. مرحله‌های نیمه‌کاره با کد منتقل نمی‌شن؛ اگه اونا رو هم می‌خوای، فایل پشتیبان بگیر.'],
+  ['«مرور امروز» چطور کار می‌کنه؟', 'سؤالی که غلط بزنی همون روز برمی‌گرده. هر بار درست بزنیش، دیرتر می‌بینیش: ۱، ۳، ۷ و ۱۴ روز بعد. بعد از اون یعنی یادش گرفتی.'],
+  ['آزمون کامل چقدر شبیه آزمون واقعیه؟', '۳۰ سؤال در ۲۰ دقیقه، قبولی با حداقل ۲۶ جواب درست؛ اینها عددهایی‌اند که منابع آموزشی برای ۱۴۰۵ گزارش کردن. تا آخر آزمون درست و غلط نشون داده نمی‌شه و می‌تونی بین سؤال‌ها جابه‌جا بشی. بانک سؤال رسمی منتشر نشده، پس سؤال‌های ما از متن آیین‌نامه و تابلوهای استاندارد ساخته شدن.'],
+  ['بدون اینترنت کار می‌کنه؟', 'بعد از اولین بار باز کردن، بله. تصویر تابلوهایی که هنوز ندیدی ممکنه بدون اینترنت نیان.'],
+  ['اپ قفل کرده یا نسخه‌ی جدید نمیاد', 'دکمه‌ی «به‌روزرسانی کامل اپ» رو بزن. فایل‌های ذخیره‌شده‌ی اپ پاک و دوباره گرفته می‌شن؛ پیشرفتت دست نمی‌خوره.'],
+];
+
+export function Support({ onBack }) {
+  const [msg, setMsg] = useState('');
+  const [code, setCode] = useState('');
+  const [kept, setKept] = useState(null);
+  const [undoAt, setUndoAt] = useState(undoInfo);
+  const file = useRef(null);
+  useEffect(() => { navigator.storage?.persisted?.().then(setKept).catch(() => {}); }, []);
+  const say = (t) => setMsg(t);
+  const reloadHome = () => location.assign('/');
+
+  const saveFile = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup())], { type: 'application/json' }));
+    a.download = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    say('فایل پشتیبان ذخیره شد.');
+  };
+  const loadFile = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { restore(JSON.parse(await f.text())); reloadHome(); }
+    catch { say('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که با «ذخیره فایل پشتیبان» ساختی.'); }
+  };
+  const copyCode = async () => {
+    const c = toCode();
+    try { await navigator.clipboard.writeText(c); say('کد انتقال کپی شد. روی دستگاه دیگه همین صفحه رو باز کن و بچسبونش.'); }
+    catch { setCode(c); say('کپی خودکار نشد. کد توی کادر پایینه؛ خودت انتخابش کن و کپی کن.'); }
+  };
+  const useCode = () => {
+    try { fromCode(code); reloadHome(); }
+    catch { say('این کد درست نیست. باید با GHB1: شروع بشه و کامل کپی شده باشه.'); }
+  };
+  const doUndo = () => {
+    if (!confirm('پیشرفت برگرده به قبل از آخرین پاک کردن یا برگردوندن؟')) return;
+    try { undo(); reloadHome(); } catch { setUndoAt(null); say('نسخه‌ی قبلی قابل خوندن نبود.'); }
+  };
+  const keep = async () => {
+    const ok = await navigator.storage?.persist?.().catch(() => false);
+    setKept(!!ok);
+    say(ok ? 'مرورگر قول داد داده‌های قبولی رو خودکار پاک نکنه.' : 'مرورگر اجازه نداد. اپ رو نصب کن یا گاهی پشتیبان بگیر.');
+  };
+  const refresh = async () => {
+    say('در حال به‌روزرسانی…');
+    try {
+      for (const r of (await navigator.serviceWorker?.getRegistrations?.()) || []) await r.unregister();
+      for (const k of (await caches?.keys?.()) || []) await caches.delete(k);
+    } catch { /* nothing cached */ }
+    location.reload();
+  };
+
+  return (
+    <section className="x-page support">
+      <Top title="پشتیبانی و بازیابی" onBack={onBack} />
+      {msg && <p className="sup-msg" role="status">{msg}</p>}
+
+      <div className="sup-card">
+        <h2>پشتیبان‌گیری</h2>
+        <p>پیشرفتت فقط روی همین دستگاهه. با یکی از این دو راه نگهش دار یا ببرش به دستگاه دیگه.</p>
+        <div className="sup-row">
+          <md-filled-button onClick={copyCode}>کپی کد انتقال</md-filled-button>
+          <md-filled-tonal-button onClick={saveFile}>ذخیره فایل پشتیبان</md-filled-tonal-button>
+        </div>
+      </div>
+
+      <div className="sup-card">
+        <h2>برگردوندن پیشرفت</h2>
+        <label className="sup-label" htmlFor="sup-code">کد انتقال رو اینجا بچسبون</label>
+        <textarea id="sup-code" className="sup-code" dir="ltr" rows="3" value={code} onChange={(e) => setCode(e.target.value)} placeholder="GHB1:…" />
+        <div className="sup-row">
+          <md-filled-button onClick={useCode} disabled={!code.trim()}>وارد کردن کد</md-filled-button>
+          <md-filled-tonal-button onClick={() => file.current.click()}>انتخاب فایل پشتیبان</md-filled-tonal-button>
+          <input ref={file} type="file" accept="application/json,.json" hidden onChange={loadFile} />
+        </div>
+        <p className="sup-note">پیشرفت فعلی این دستگاه جایگزین می‌شه، ولی تا بعدی می‌تونی با «برگرد به قبل» پسش بگیری.</p>
+      </div>
+
+      <div className="sup-card">
+        <h2>بازیابی</h2>
+        {undoAt
+          ? <><p>پیشرفتت از {new Date(undoAt).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })} نگه داشته شده؛ یعنی قبل از آخرین پاک کردن یا برگردوندن.</p>
+            <md-filled-tonal-button onClick={doUndo}>برگرد به قبل</md-filled-tonal-button></>
+          : <p>اگه پیشرفتت رو پاک کنی یا از پشتیبان برگردونی، نسخه‌ی قبلیش اینجا می‌مونه تا بتونی برگردی.</p>}
+        <hr />
+        <p>{kept ? 'مرورگر داده‌های قبولی رو دائمی نگه می‌داره.' : 'مرورگر ممکنه وقتی فضا کم باشه داده‌ها رو پاک کنه.'}</p>
+        {kept === false && <md-filled-tonal-button onClick={keep}>نگه داشتن دائمی داده‌ها</md-filled-tonal-button>}
+        <hr />
+        <p>اپ گیر کرده یا تغییرات جدید رو نمی‌بینی؟</p>
+        <md-filled-tonal-button onClick={refresh}>به‌روزرسانی کامل اپ</md-filled-tonal-button>
+      </div>
+
+      <div className="sup-card">
+        <h2>پرسش‌های پرتکرار</h2>
+        {FAQ.map(([q, a]) => <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+
+      <div className="sup-card">
+        <h2>تماس و گزارش اشکال</h2>
+        <p>سؤالی غلط بود، توضیحی گنگ بود یا چیزی کار نمی‌کرد؟ در GitHub بنویس. گزارش‌ها عمومی‌ان، پس اطلاعات شخصی ننویس.</p>
+        <a className="sup-link" href="https://github.com/s7net/Ghabooli/issues/new" target="_blank" rel="noopener">نوشتن گزارش در GitHub</a>
+        <p className="sup-note">نسخه‌ی {__BUILD__.replace(/-/g, '/').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])}</p>
+      </div>
     </section>
   );
 }
