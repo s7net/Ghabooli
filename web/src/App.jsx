@@ -4,6 +4,7 @@ import rules from './rules.json';
 import { ruleFor } from './signs-explain.js';
 import { EXAM, buildRoad, buildSet, levelSet, shuffle, stars, usableSigns } from './questions.js';
 import RoadMap from './RoadMap.jsx';
+import * as sound from './sound.js';
 
 const crops = import.meta.glob('../../data/signs/inso_crops/*.png', { eager: true, query: '?url', import: 'default' });
 const img = (s) => crops[`../../data/signs/${s.image}`];
@@ -139,6 +140,7 @@ export default function App() {
   const answer = (i) => {
     if (picked != null) return;
     recordMiss(q, i !== q.answer);
+    (i === q.answer ? sound.right : sound.wrong)();
     setMiss(loadMiss());
     setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
   };
@@ -360,7 +362,7 @@ function Retry({ q, fixed, onFixed, label }) {
           const s = fixed && i === q.answer ? 'right' : miss.includes(i) ? 'wrong' : '';
           return (
             <button key={i} className={`chip ${s}`} aria-label={q.kind === 'rule' ? undefined : `گزینه ${fa(k + 1)}`} disabled={fixed || miss.includes(i)}
-              onClick={() => (i === q.answer ? onFixed() : setMiss((m) => [...m, i]))}>
+              onClick={() => (i === q.answer ? (sound.right(), onFixed()) : (sound.wrong(), setMiss((m) => [...m, i])))}>
               {q.kind === 'rule' ? label(q.opts[i]) : <img src={img(q.opts[i])} alt="" />}
               <md-ripple></md-ripple>
             </button>

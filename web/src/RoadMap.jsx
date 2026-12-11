@@ -8,6 +8,7 @@ import rock2 from './assets/kenney/rock2.png';
 import rock3 from './assets/kenney/rock3.png';
 const ROCKS = [rock1, rock2, rock3];
 import { LANDMARKS, Landmark } from './landmarks.jsx';
+import * as sound from './sound.js';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
 const W = 400, SP = 150, BOTTOM = 230, TOP = 330, X0 = 700, ROAD_PX = 500; // map units; the SVG scales to the screen width
@@ -125,6 +126,7 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
     if (!fresh) return;
     let raf, t0;
     const from = driveFrom - .45;
+    sound.engine(1800);
     const step = (now) => {
       t0 ??= now;
       const k = Math.min((now - t0) / 1800, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
