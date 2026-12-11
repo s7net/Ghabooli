@@ -1,0 +1,2917 @@
+[
+ {
+  "code": 1010,
+  "name_fa": "ایست",
+  "category": "انتظامی",
+  "image": "inso_crops/1010.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1013,
+  "name_fa": "رعایت حق تقدم",
+  "category": "انتظامی",
+  "image": "inso_crops/1013.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1020,
+  "name_fa": "حق تقدم با عبور قطار",
+  "category": "انتظامی",
+  "image": "inso_crops/1020.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1023,
+  "name_fa": "حق تقدم با عبور قطار برقی",
+  "category": "انتظامی",
+  "image": "inso_crops/1023.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1030,
+  "name_fa": "حق تقدم مسیر",
+  "category": "انتظامی",
+  "image": "inso_crops/1030.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1035,
+  "name_fa": "پایان حق تقدم مسیر",
+  "category": "انتظامی",
+  "image": "inso_crops/1035.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1040,
+  "name_fa": "حق تقدم برای وسیله نقلیه مقابل",
+  "category": "انتظامی",
+  "image": "inso_crops/1040.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1043,
+  "name_fa": "حق تقدم عبور با شما",
+  "category": "انتظامی",
+  "image": "inso_crops/1043.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1103,
+  "name_fa": "عبور کامیون ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1103.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1105,
+  "name_fa": "پایان ممنوعیت ورود کامیون",
+  "category": "انتظامی",
+  "image": "inso_crops/1105.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1106,
+  "name_fa": "عبور سواری ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1106.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1107,
+  "name_fa": "عبور دوچرخه‌سوار ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1107.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1108,
+  "name_fa": "عبور موتورسیکلت ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1108.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1109,
+  "name_fa": "عبور موتورسیکلت و سواری ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1109.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 4
+ },
+ {
+  "code": 1110,
+  "name_fa": "عبور عابر پیاده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1110.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1113,
+  "name_fa": "عبور اتوبوس ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1113.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1115,
+  "name_fa": "پایان ممنوعیت ورود اتوبوس",
+  "category": "انتظامی",
+  "image": "inso_crops/1115.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1116,
+  "name_fa": "عبور خودرو کشاورزی ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1116.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1117,
+  "name_fa": "عبور اسب‌سوار ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1117.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1118,
+  "name_fa": "عبور کامیون یدک‌دار ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1118.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1119,
+  "name_fa": "عبور سواری یدک‌دار ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1119.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1120,
+  "name_fa": "عبور سواری با کاروان ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1120.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1123,
+  "name_fa": "عبور تانکر ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1123.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1125,
+  "name_fa": "پایان ممنوعیت ورود تانکر",
+  "category": "انتظامی",
+  "image": "inso_crops/1125.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1126,
+  "name_fa": "عبور گاری و درشکه ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1126.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1127,
+  "name_fa": "عبور چرخ‌دستی ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1127.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1136,
+  "name_fa": "عبور تانکر با محموله خطرناک برای آب‌های سطحی و زیرزمینی ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1136.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1137,
+  "name_fa": "عبور خودرو حامل مواد منفجره ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1137.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1138,
+  "name_fa": "عبور کامیون با محموله خطرناک ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1138.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1140,
+  "name_fa": "عبور وسایل نقلیه با عرض بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1140.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 5
+ },
+ {
+  "code": 1143,
+  "name_fa": "عبور وسایل نقلیه با ارتفاع بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1143.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1146,
+  "name_fa": "عبور وسایل نقلیه با طول بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1146.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1147,
+  "name_fa": "عبور وسایل نقلیه با وزن بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1147.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1148,
+  "name_fa": "عبور وسایل نقلیه با وزن محوری بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1148.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1149,
+  "name_fa": "حداقل فاصله طولی بین دو کامیون",
+  "category": "انتظامی",
+  "image": "inso_crops/1149.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1150,
+  "name_fa": "حداقل فاصله طولی بین دو سواری",
+  "category": "انتظامی",
+  "image": "inso_crops/1150.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1153,
+  "name_fa": "عبور وسایل نقلیه با وزن بار بیش از مقدار تعیین‌شده ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1153.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1155,
+  "name_fa": "پایان ممنوعیت برای وزن بار عبوری",
+  "category": "انتظامی",
+  "image": "inso_crops/1155.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1166,
+  "name_fa": "توقف برای بازرسی",
+  "category": "انتظامی",
+  "image": "inso_crops/1166.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1167,
+  "name_fa": "توقف برای بازرسی گمرک",
+  "category": "انتظامی",
+  "image": "inso_crops/1167.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1168,
+  "name_fa": "توقف برای بازرسی پلیس",
+  "category": "انتظامی",
+  "image": "inso_crops/1168.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1200,
+  "name_fa": "ایستادن ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1200.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1201,
+  "name_fa": "ایستادن در سمت چپ ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1201.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1202,
+  "name_fa": "ایستادن در سمت راست ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1202.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1204,
+  "name_fa": "ایستادن در سمت چپ و راست ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1204.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1210,
+  "name_fa": "توقف ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1210.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 6
+ },
+ {
+  "code": 1211,
+  "name_fa": "توقف در سمت چپ ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1211.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1212,
+  "name_fa": "توقف در سمت راست ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1212.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1214,
+  "name_fa": "توقف در سمت چپ و راست ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1214.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1220,
+  "name_fa": "توقف در روزهای فرد هفته ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1220.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1221,
+  "name_fa": "توقف در روزهای زوج هفته ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1221.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1230,
+  "name_fa": "محدوده توقف ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1230.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1235,
+  "name_fa": "پایان محدوده توقف ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1235.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1240,
+  "name_fa": "محدوده توقف ممنوع در ساعات تعیین‌شده",
+  "category": "انتظامی",
+  "image": "inso_crops/1240.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1245,
+  "name_fa": "پایان محدوده توقف ممنوع در ساعات تعیین‌شده",
+  "category": "انتظامی",
+  "image": "inso_crops/1245.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1301,
+  "name_fa": "گردش به چپ ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1301.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1302,
+  "name_fa": "گردش به راست ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1302.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1304,
+  "name_fa": "دور زدن ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1304.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1400,
+  "name_fa": "محدوده سبقت ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1400.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1405,
+  "name_fa": "پایان محدوده سبقت ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1405.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1410,
+  "name_fa": "محدوده سبقت کامیون ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1410.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1415,
+  "name_fa": "پایان محدوده سبقت برای کامیون ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1415.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 7
+ },
+ {
+  "code": 1420,
+  "name_fa": "ورود ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1420.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1430,
+  "name_fa": "محدوده بوق زدن ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1430.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1435,
+  "name_fa": "پایان محدوده بوق زدن ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1435.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1440,
+  "name_fa": "ورود از هر دو طرف ممنوع",
+  "category": "انتظامی",
+  "image": "inso_crops/1440.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1500,
+  "name_fa": "حداکثر سرعت مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1500.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1505,
+  "name_fa": "پایان محدودیت حداکثر سرعت مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1505.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1540,
+  "name_fa": "حداقل سرعت مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1540.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1545,
+  "name_fa": "پایان محدودیت حداقل سرعت مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1545.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1620,
+  "name_fa": "محدوده محدودیت سرعت",
+  "category": "انتظامی",
+  "image": "inso_crops/1620.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1625,
+  "name_fa": "پایان محدوده محدودیت سرعت",
+  "category": "انتظامی",
+  "image": "inso_crops/1625.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1635,
+  "name_fa": "پایان تمام محدودیت‌ها",
+  "category": "انتظامی",
+  "image": "inso_crops/1635.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1710,
+  "name_fa": "فقط عبور پیادگان مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1710.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1713,
+  "name_fa": "فقط عبور دوچرخه‌سوار مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1713.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1716,
+  "name_fa": "فقط عبور پیادگان و دوچرخه‌سوار مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1716.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1717,
+  "name_fa": "فقط عبور پیادگان و دوچرخه‌سوار مجاز (مسیر جداشده، دوچرخه چپ)",
+  "category": "انتظامی",
+  "image": "inso_crops/1717.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1718,
+  "name_fa": "فقط عبور پیادگان و دوچرخه‌سوار مجاز (مسیر جداشده، پیاده چپ)",
+  "category": "انتظامی",
+  "image": "inso_crops/1718.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 8
+ },
+ {
+  "code": 1720,
+  "name_fa": "محدوده عبور پیادگان",
+  "category": "انتظامی",
+  "image": "inso_crops/1720.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1725,
+  "name_fa": "پایان محدوده عبور پیادگان",
+  "category": "انتظامی",
+  "image": "inso_crops/1725.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1730,
+  "name_fa": "فقط عبور اتوبوس مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1730.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1736,
+  "name_fa": "فقط عبور قطار خیابانی (تراموا) مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1736.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1737,
+  "name_fa": "فقط عبور اسب‌سوار مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1737.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1750,
+  "name_fa": "فقط عبور با زنجیر چرخ مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1750.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1753,
+  "name_fa": "کاربرد اجباری کمربند ایمنی",
+  "category": "انتظامی",
+  "image": "inso_crops/1753.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1901,
+  "name_fa": "فقط عبور به چپ مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1901.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1902,
+  "name_fa": "فقط عبور به راست مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1902.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1903,
+  "name_fa": "فقط عبور مستقیم مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1903.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1911,
+  "name_fa": "عبور از چپ مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1911.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1912,
+  "name_fa": "عبور از راست مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1912.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1921,
+  "name_fa": "فقط گردش به چپ مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1921.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1922,
+  "name_fa": "فقط گردش به راست مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1922.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1924,
+  "name_fa": "فقط گردش به چپ و به راست مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1924.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1931,
+  "name_fa": "فقط عبور مستقیم و گردش به چپ مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1931.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 9
+ },
+ {
+  "code": 1932,
+  "name_fa": "فقط عبور مستقیم و گردش به راست مجاز",
+  "category": "انتظامی",
+  "image": "inso_crops/1932.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 1934,
+  "name_fa": "عبور از چپ یا از راست به طرف یک مسیر",
+  "category": "انتظامی",
+  "image": "inso_crops/1934.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 1940,
+  "name_fa": "جهت عبور در میدان",
+  "category": "انتظامی",
+  "image": "inso_crops/1940.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 1951,
+  "name_fa": "مسیر کامیون حامل کالای خطرناک (فقط گردش به چپ)",
+  "category": "انتظامی",
+  "image": "inso_crops/1951.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 1952,
+  "name_fa": "مسیر کامیون حامل کالای خطرناک (فقط گردش به راست)",
+  "category": "انتظامی",
+  "image": "inso_crops/1952.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 1953,
+  "name_fa": "مسیر کامیون حامل کالای خطرناک (فقط مستقیم)",
+  "category": "انتظامی",
+  "image": "inso_crops/1953.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 10
+ },
+ {
+  "code": 3100,
+  "name_fa": "خطر - احتیاط",
+  "category": "اخطاری",
+  "image": "inso_crops/3100.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3110,
+  "name_fa": "تونل",
+  "category": "اخطاری",
+  "image": "inso_crops/3110.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3120,
+  "name_fa": "خطر برف، یخ و کولاک",
+  "category": "اخطاری",
+  "image": "inso_crops/3120.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3130,
+  "name_fa": "تراکم ترافیک",
+  "category": "اخطاری",
+  "image": "inso_crops/3130.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3210,
+  "name_fa": "سرازیری تند",
+  "category": "اخطاری",
+  "image": "inso_crops/3210.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3213,
+  "name_fa": "سربالایی تند",
+  "category": "اخطاری",
+  "image": "inso_crops/3213.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3216,
+  "name_fa": "راه لغزنده",
+  "category": "اخطاری",
+  "image": "inso_crops/3216.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3217,
+  "name_fa": "پرتاب سنگ",
+  "category": "اخطاری",
+  "image": "inso_crops/3217.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3218,
+  "name_fa": "خطر زمین‌گیری",
+  "category": "اخطاری",
+  "image": "inso_crops/3218.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3220,
+  "name_fa": "سرعت‌گاه",
+  "category": "اخطاری",
+  "image": "inso_crops/3220.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3223,
+  "name_fa": "چاله",
+  "category": "اخطاری",
+  "image": "inso_crops/3223.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3226,
+  "name_fa": "دست‌انداز",
+  "category": "اخطاری",
+  "image": "inso_crops/3226.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3227,
+  "name_fa": "گدار",
+  "category": "اخطاری",
+  "image": "inso_crops/3227.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3230,
+  "name_fa": "پل کم‌عرض",
+  "category": "اخطاری",
+  "image": "inso_crops/3230.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 11
+ },
+ {
+  "code": 3233,
+  "name_fa": "پل متحرک",
+  "category": "اخطاری",
+  "image": "inso_crops/3233.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3310,
+  "name_fa": "کارگران مشغول کارند",
+  "category": "اخطاری",
+  "image": "inso_crops/3310.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3311,
+  "name_fa": "ریزش کوه از سمت چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3311.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3312,
+  "name_fa": "ریزش کوه از سمت راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3312.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3313,
+  "name_fa": "سقوط در آب",
+  "category": "اخطاری",
+  "image": "inso_crops/3313.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3316,
+  "name_fa": "شانه خطرناک",
+  "category": "اخطاری",
+  "image": "inso_crops/3316.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3317,
+  "name_fa": "آبگرفتگی در حاشیه راه",
+  "category": "اخطاری",
+  "image": "inso_crops/3317.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3321,
+  "name_fa": "راه از سمت چپ باریک می‌شود",
+  "category": "اخطاری",
+  "image": "inso_crops/3321.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3322,
+  "name_fa": "راه از سمت راست باریک می‌شود",
+  "category": "اخطاری",
+  "image": "inso_crops/3322.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3324,
+  "name_fa": "راه از دو طرف باریک می‌شود",
+  "category": "اخطاری",
+  "image": "inso_crops/3324.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3331,
+  "name_fa": "وزش باد موسمی از چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3331.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3332,
+  "name_fa": "وزش باد موسمی از راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3332.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3333,
+  "name_fa": "پل تاقی در راه",
+  "category": "اخطاری",
+  "image": "inso_crops/3333.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3336,
+  "name_fa": "ارتفاع محدود در پل تاقی",
+  "category": "اخطاری",
+  "image": "inso_crops/3336.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3337,
+  "name_fa": "ارتفاع محدود",
+  "category": "اخطاری",
+  "image": "inso_crops/3337.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3338,
+  "name_fa": "کابل برق فشار قوی",
+  "category": "اخطاری",
+  "image": "inso_crops/3338.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 12
+ },
+ {
+  "code": 3341,
+  "name_fa": "پرواز هواپیما در ارتفاع کم (در سمت چپ)",
+  "category": "اخطاری",
+  "image": "inso_crops/3341.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3342,
+  "name_fa": "پرواز هواپیما در ارتفاع کم (در سمت راست)",
+  "category": "اخطاری",
+  "image": "inso_crops/3342.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3351,
+  "name_fa": "پرواز بالگرد در ارتفاع کم (در سمت چپ)",
+  "category": "اخطاری",
+  "image": "inso_crops/3351.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3352,
+  "name_fa": "پرواز بالگرد در ارتفاع کم (در سمت راست)",
+  "category": "اخطاری",
+  "image": "inso_crops/3352.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3410,
+  "name_fa": "پیش‌آگاهی رعایت حق تقدم",
+  "category": "اخطاری",
+  "image": "inso_crops/3410.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3413,
+  "name_fa": "پیش‌آگاهی ایست",
+  "category": "اخطاری",
+  "image": "inso_crops/3413.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3416,
+  "name_fa": "پیش‌آگاهی چراغ راهنمایی",
+  "category": "اخطاری",
+  "image": "inso_crops/3416.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3417,
+  "name_fa": "پیش‌آگاهی میدان",
+  "category": "اخطاری",
+  "image": "inso_crops/3417.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3510,
+  "name_fa": "عبور دوچرخه‌سوار",
+  "category": "اخطاری",
+  "image": "inso_crops/3510.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3513,
+  "name_fa": "عبور خودرو کشاورزی",
+  "category": "اخطاری",
+  "image": "inso_crops/3513.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3516,
+  "name_fa": "عبور وسایل نقلیه سنگین در سربالایی",
+  "category": "اخطاری",
+  "image": "inso_crops/3516.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3517,
+  "name_fa": "عبور وسایل نقلیه نظامی",
+  "category": "اخطاری",
+  "image": "inso_crops/3517.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3518,
+  "name_fa": "عبور گاری و درشکه",
+  "category": "اخطاری",
+  "image": "inso_crops/3518.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3600,
+  "name_fa": "تقاطع راه و راه‌آهن با راه‌بند",
+  "category": "اخطاری",
+  "image": "inso_crops/3600.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3603,
+  "name_fa": "تقاطع راه و راه‌آهن بدون راه‌بند",
+  "category": "اخطاری",
+  "image": "inso_crops/3603.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3606,
+  "name_fa": "تقاطع راه و راه‌آهن بدون راه‌بند (قطار برقی)",
+  "category": "اخطاری",
+  "image": "inso_crops/3606.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 13
+ },
+ {
+  "code": 3607,
+  "name_fa": "حق تقدم عبور با راه‌آهن یک‌خطه در تقاطع",
+  "category": "اخطاری",
+  "image": "inso_crops/3607.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3608,
+  "name_fa": "حق تقدم عبور با راه‌آهن دوخطه در تقاطع",
+  "category": "اخطاری",
+  "image": "inso_crops/3608.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3609,
+  "name_fa": "تقاطع مسیر قطار خیابانی (تراموا)",
+  "category": "اخطاری",
+  "image": "inso_crops/3609.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3610,
+  "name_fa": "تقاطع هم‌عرض",
+  "category": "اخطاری",
+  "image": "inso_crops/3610.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3611,
+  "name_fa": "تقاطع فرعی به اصلی از سمت چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3611.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3612,
+  "name_fa": "تقاطع فرعی به اصلی از سمت راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3612.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3614,
+  "name_fa": "تقاطع فرعی به اصلی",
+  "category": "اخطاری",
+  "image": "inso_crops/3614.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3621,
+  "name_fa": "تقاطع فرعی به اصلی از سمت چپ با دید محدود",
+  "category": "اخطاری",
+  "image": "inso_crops/3621.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3622,
+  "name_fa": "تقاطع فرعی به اصلی از سمت راست با دید محدود",
+  "category": "اخطاری",
+  "image": "inso_crops/3622.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3631,
+  "name_fa": "ورود به راه اصلی از سمت چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3631.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3632,
+  "name_fa": "ورود به راه اصلی از سمت راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3632.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3641,
+  "name_fa": "تقاطع در سمت چپ پیچ",
+  "category": "اخطاری",
+  "image": "inso_crops/3641.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3642,
+  "name_fa": "تقاطع در سمت راست پیچ",
+  "category": "اخطاری",
+  "image": "inso_crops/3642.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3651,
+  "name_fa": "تقاطع در سمت چپ پیچ (پیچ به راست)",
+  "category": "اخطاری",
+  "image": "inso_crops/3651.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3652,
+  "name_fa": "تقاطع در سمت راست پیچ (پیچ به چپ)",
+  "category": "اخطاری",
+  "image": "inso_crops/3652.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3661,
+  "name_fa": "تقاطع (فرعی از چپ)",
+  "category": "اخطاری",
+  "image": "inso_crops/3661.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 14
+ },
+ {
+  "code": 3662,
+  "name_fa": "تقاطع (فرعی از راست)",
+  "category": "اخطاری",
+  "image": "inso_crops/3662.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3671,
+  "name_fa": "تقاطع‌های پی‌درپی (اول از چپ)",
+  "category": "اخطاری",
+  "image": "inso_crops/3671.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3672,
+  "name_fa": "تقاطع‌های پی‌درپی (اول از راست)",
+  "category": "اخطاری",
+  "image": "inso_crops/3672.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3681,
+  "name_fa": "تقاطع در سمت چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3681.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3682,
+  "name_fa": "تقاطع در سمت راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3682.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3686,
+  "name_fa": "تقاطع Y شکل",
+  "category": "اخطاری",
+  "image": "inso_crops/3686.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3687,
+  "name_fa": "تقاطع T شکل",
+  "category": "اخطاری",
+  "image": "inso_crops/3687.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3691,
+  "name_fa": "تقاطع با راه یک‌طرفه از چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3691.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3692,
+  "name_fa": "تقاطع با راه یک‌طرفه از راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3692.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3694,
+  "name_fa": "تقاطع با راه دوطرفه",
+  "category": "اخطاری",
+  "image": "inso_crops/3694.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3711,
+  "name_fa": "پیچ به چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3711.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3712,
+  "name_fa": "پیچ به راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3712.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3721,
+  "name_fa": "پیچ‌های پی‌درپی به چپ و راست",
+  "category": "اخطاری",
+  "image": "inso_crops/3721.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3722,
+  "name_fa": "پیچ‌های پی‌درپی به راست و چپ",
+  "category": "اخطاری",
+  "image": "inso_crops/3722.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3730,
+  "name_fa": "راه مارپیچ",
+  "category": "اخطاری",
+  "image": "inso_crops/3730.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3733,
+  "name_fa": "خطر واژگونی در پیچ",
+  "category": "اخطاری",
+  "image": "inso_crops/3733.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 15
+ },
+ {
+  "code": 3740,
+  "name_fa": "دوربرگردان",
+  "category": "اخطاری",
+  "image": "inso_crops/3740.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3810,
+  "name_fa": "راه دوطرفه می‌شود",
+  "category": "اخطاری",
+  "image": "inso_crops/3810.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3820,
+  "name_fa": "ابتدای جداکننده راه دوطرفه",
+  "category": "اخطاری",
+  "image": "inso_crops/3820.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3830,
+  "name_fa": "انتهای جداکننده راه دوطرفه",
+  "category": "اخطاری",
+  "image": "inso_crops/3830.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3840,
+  "name_fa": "ابتدای جداکننده راه هم‌جهت",
+  "category": "اخطاری",
+  "image": "inso_crops/3840.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3850,
+  "name_fa": "انتهای جداکننده راه هم‌جهت",
+  "category": "اخطاری",
+  "image": "inso_crops/3850.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3861,
+  "name_fa": "هدایت تردد به سمت چپ با جداکننده راه",
+  "category": "اخطاری",
+  "image": "inso_crops/3861.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3862,
+  "name_fa": "هدایت تردد به سمت راست با جداکننده راه",
+  "category": "اخطاری",
+  "image": "inso_crops/3862.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3871,
+  "name_fa": "خط عبور سمت چپ مسدود",
+  "category": "اخطاری",
+  "image": "inso_crops/3871.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3872,
+  "name_fa": "خط عبور سمت راست مسدود",
+  "category": "اخطاری",
+  "image": "inso_crops/3872.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3910,
+  "name_fa": "عبور حیوانات اهلی (گاو)",
+  "category": "اخطاری",
+  "image": "inso_crops/3910.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3913,
+  "name_fa": "عبور حیوانات اهلی (گوسفند)",
+  "category": "اخطاری",
+  "image": "inso_crops/3913.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3916,
+  "name_fa": "عبور حیوانات اهلی (شتر)",
+  "category": "اخطاری",
+  "image": "inso_crops/3916.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3917,
+  "name_fa": "عبور حیوانات اهلی (اسب)",
+  "category": "اخطاری",
+  "image": "inso_crops/3917.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3918,
+  "name_fa": "عبور سوارکار",
+  "category": "اخطاری",
+  "image": "inso_crops/3918.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3920,
+  "name_fa": "عبور حیوانات وحشی",
+  "category": "اخطاری",
+  "image": "inso_crops/3920.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 16
+ },
+ {
+  "code": 3923,
+  "name_fa": "عبور ماکیان",
+  "category": "اخطاری",
+  "image": "inso_crops/3923.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3926,
+  "name_fa": "عبور قورباغه",
+  "category": "اخطاری",
+  "image": "inso_crops/3926.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3930,
+  "name_fa": "گذرگاه پیادگان",
+  "category": "اخطاری",
+  "image": "inso_crops/3930.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3933,
+  "name_fa": "گذر کودکان",
+  "category": "اخطاری",
+  "image": "inso_crops/3933.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3936,
+  "name_fa": "مدرسه",
+  "category": "اخطاری",
+  "image": "inso_crops/3936.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3937,
+  "name_fa": "گذر پیادگان",
+  "category": "اخطاری",
+  "image": "inso_crops/3937.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3940,
+  "name_fa": "گذر معلولین و جانبازان",
+  "category": "اخطاری",
+  "image": "inso_crops/3940.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3943,
+  "name_fa": "گذر نابینایان",
+  "category": "اخطاری",
+  "image": "inso_crops/3943.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 3950,
+  "name_fa": "گذر پیادگان سالمند",
+  "category": "اخطاری",
+  "image": "inso_crops/3950.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 17
+ },
+ {
+  "code": 4110,
+  "name_fa": "راه یک‌طرفه",
+  "category": "اخباری",
+  "image": "inso_crops/4110.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4111,
+  "name_fa": "راه یک‌طرفه به چپ",
+  "category": "اخباری",
+  "image": "inso_crops/4111.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4112,
+  "name_fa": "راه یک‌طرفه به راست",
+  "category": "اخباری",
+  "image": "inso_crops/4112.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4120,
+  "name_fa": "بن‌بست",
+  "category": "اخباری",
+  "image": "inso_crops/4120.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4131,
+  "name_fa": "سمت چپ بن‌بست",
+  "category": "اخباری",
+  "image": "inso_crops/4131.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4132,
+  "name_fa": "سمت راست بن‌بست",
+  "category": "اخباری",
+  "image": "inso_crops/4132.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4141,
+  "name_fa": "گریزراه در سمت چپ",
+  "category": "اخباری",
+  "image": "inso_crops/4141.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4142,
+  "name_fa": "گریزراه در سمت راست",
+  "category": "اخباری",
+  "image": "inso_crops/4142.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4210,
+  "name_fa": "گذرگاه پیادگان",
+  "category": "اخباری",
+  "image": "inso_crops/4210.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4213,
+  "name_fa": "گذرگاه پیادگان (در تقاطع)",
+  "category": "اخباری",
+  "image": "inso_crops/4213.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4220,
+  "name_fa": "زیرگذر پیادگان",
+  "category": "اخباری",
+  "image": "inso_crops/4220.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4223,
+  "name_fa": "روگذر پیادگان (پل پیادگان)",
+  "category": "اخباری",
+  "image": "inso_crops/4223.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4230,
+  "name_fa": "زیرگذر پیادگان (پله)",
+  "category": "اخباری",
+  "image": "inso_crops/4230.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4233,
+  "name_fa": "روگذر پیادگان (پل پیادگان، پله)",
+  "category": "اخباری",
+  "image": "inso_crops/4233.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 18
+ },
+ {
+  "code": 4240,
+  "name_fa": "گذر کودکان",
+  "category": "اخباری",
+  "image": "inso_crops/4240.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4250,
+  "name_fa": "گذر معلولین و جانبازان",
+  "category": "اخباری",
+  "image": "inso_crops/4250.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4310,
+  "name_fa": "پارکینگ",
+  "category": "اخباری",
+  "image": "inso_crops/4310.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4313,
+  "name_fa": "پارک سوار",
+  "category": "اخباری",
+  "image": "inso_crops/4313.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4320,
+  "name_fa": "پارکینگ ویژه معلولین و جانبازان",
+  "category": "اخباری",
+  "image": "inso_crops/4320.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4323,
+  "name_fa": "پارکینگ ویژه کهنسالان",
+  "category": "اخباری",
+  "image": "inso_crops/4323.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4330,
+  "name_fa": "پارکینگ روی سکو یا پیاده‌رو",
+  "category": "اخباری",
+  "image": "inso_crops/4330.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4333,
+  "name_fa": "پارکینگ روی سکو یا پیاده‌رو (کامل)",
+  "category": "اخباری",
+  "image": "inso_crops/4333.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4336,
+  "name_fa": "پارکینگ روی پیاده‌رو",
+  "category": "اخباری",
+  "image": "inso_crops/4336.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4340,
+  "name_fa": "پارکینگ (ویژه مسافران و کارکنان راه‌آهن)",
+  "category": "اخباری",
+  "image": "inso_crops/4340.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4343,
+  "name_fa": "پارکینگ (ویژه مسافران و کارکنان قطار برقی)",
+  "category": "اخباری",
+  "image": "inso_crops/4343.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4350,
+  "name_fa": "محدوده پارک آزاد",
+  "category": "اخباری",
+  "image": "inso_crops/4350.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4355,
+  "name_fa": "پایان محدوده پارک آزاد",
+  "category": "اخباری",
+  "image": "inso_crops/4355.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4410,
+  "name_fa": "پایگاه امداد و نجات هلال احمر",
+  "category": "اخباری",
+  "image": "inso_crops/4410.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4413,
+  "name_fa": "پست امداد و نجات صلیب سرخ",
+  "category": "اخباری",
+  "image": "inso_crops/4413.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4416,
+  "name_fa": "بیمارستان",
+  "category": "اخباری",
+  "image": "inso_crops/4416.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 19
+ },
+ {
+  "code": 4417,
+  "name_fa": "پایگاه امداد و نجات و فوریت‌های پزشکی",
+  "category": "اخباری",
+  "image": "inso_crops/4417.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4418,
+  "name_fa": "داروخانه",
+  "category": "اخباری",
+  "image": "inso_crops/4418.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4423,
+  "name_fa": "قرارگاه نیروی انتظامی",
+  "category": "اخباری",
+  "image": "inso_crops/4423.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4430,
+  "name_fa": "اطلاعات",
+  "category": "اخباری",
+  "image": "inso_crops/4430.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4433,
+  "name_fa": "تلفن عمومی",
+  "category": "اخباری",
+  "image": "inso_crops/4433.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4440,
+  "name_fa": "استراحتگاه (چادر)",
+  "category": "اخباری",
+  "image": "inso_crops/4440.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4443,
+  "name_fa": "استراحتگاه (کاروان)",
+  "category": "اخباری",
+  "image": "inso_crops/4443.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4446,
+  "name_fa": "استراحتگاه",
+  "category": "اخباری",
+  "image": "inso_crops/4446.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4447,
+  "name_fa": "تفرجگاه",
+  "category": "اخباری",
+  "image": "inso_crops/4447.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4448,
+  "name_fa": "مهمانسرا",
+  "category": "اخباری",
+  "image": "inso_crops/4448.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4449,
+  "name_fa": "هتل",
+  "category": "اخباری",
+  "image": "inso_crops/4449.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4450,
+  "name_fa": "محل پیاده‌روی",
+  "category": "اخباری",
+  "image": "inso_crops/4450.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4453,
+  "name_fa": "غذاخوری (رستوران)",
+  "category": "اخباری",
+  "image": "inso_crops/4453.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4456,
+  "name_fa": "چایخانه",
+  "category": "اخباری",
+  "image": "inso_crops/4456.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4457,
+  "name_fa": "سرویس بهداشتی",
+  "category": "اخباری",
+  "image": "inso_crops/4457.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4458,
+  "name_fa": "تعمیرگاه",
+  "category": "اخباری",
+  "image": "inso_crops/4458.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 20
+ },
+ {
+  "code": 4460,
+  "name_fa": "جایگاه بنزین",
+  "category": "اخباری",
+  "image": "inso_crops/4460.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4463,
+  "name_fa": "جایگاه گازوییل",
+  "category": "اخباری",
+  "image": "inso_crops/4463.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4466,
+  "name_fa": "جایگاه گاز مایع",
+  "category": "اخباری",
+  "image": "inso_crops/4466.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4467,
+  "name_fa": "جایگاه گاز طبیعی",
+  "category": "اخباری",
+  "image": "inso_crops/4467.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4468,
+  "name_fa": "جایگاه شارژ الکتریکی",
+  "category": "اخباری",
+  "image": "inso_crops/4468.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4470,
+  "name_fa": "جایگاه بنزین و گازوییل",
+  "category": "اخباری",
+  "image": "inso_crops/4470.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4473,
+  "name_fa": "جایگاه بنزین و گاز طبیعی",
+  "category": "اخباری",
+  "image": "inso_crops/4473.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4476,
+  "name_fa": "جایگاه بنزین و گاز مایع",
+  "category": "اخباری",
+  "image": "inso_crops/4476.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4477,
+  "name_fa": "جایگاه بنزین و شارژ الکتریکی",
+  "category": "اخباری",
+  "image": "inso_crops/4477.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4510,
+  "name_fa": "مسجد (اهل تشیع)",
+  "category": "اخباری",
+  "image": "inso_crops/4510.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4513,
+  "name_fa": "مسجد (اهل تسنن)",
+  "category": "اخباری",
+  "image": "inso_crops/4513.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4520,
+  "name_fa": "تونل‌های متوالی",
+  "category": "اخباری",
+  "image": "inso_crops/4520.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4525,
+  "name_fa": "پایان تونل‌های متوالی",
+  "category": "اخباری",
+  "image": "inso_crops/4525.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4610,
+  "name_fa": "منطقه با تردد آرام",
+  "category": "اخباری",
+  "image": "inso_crops/4610.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4615,
+  "name_fa": "پایان منطقه با تردد آرام",
+  "category": "اخباری",
+  "image": "inso_crops/4615.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4620,
+  "name_fa": "منطقه مسکونی",
+  "category": "اخباری",
+  "image": "inso_crops/4620.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 21
+ },
+ {
+  "code": 4625,
+  "name_fa": "پایان منطقه مسکونی",
+  "category": "اخباری",
+  "image": "inso_crops/4625.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4710,
+  "name_fa": "ایستگاه اتوبوس",
+  "category": "اخباری",
+  "image": "inso_crops/4710.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4713,
+  "name_fa": "ایستگاه تاکسی",
+  "category": "اخباری",
+  "image": "inso_crops/4713.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4720,
+  "name_fa": "ایستگاه سرویس مدرسه",
+  "category": "اخباری",
+  "image": "inso_crops/4720.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4723,
+  "name_fa": "ایستگاه قطار شهری",
+  "category": "اخباری",
+  "image": "inso_crops/4723.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4730,
+  "name_fa": "مسیر ویژه اتوبوس تندرو",
+  "category": "اخباری",
+  "image": "inso_crops/4730.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4733,
+  "name_fa": "محدوده طرح تردد نوبتی خودروها (زوج یا فرد)",
+  "category": "اخباری",
+  "image": "inso_crops/4733.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4740,
+  "name_fa": "مسیر ویژه اتوبوس",
+  "category": "اخباری",
+  "image": "inso_crops/4740.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4743,
+  "name_fa": "محدوده تردد ممنوع در مواقع اضطراری آلودگی هوا",
+  "category": "اخباری",
+  "image": "inso_crops/4743.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4750,
+  "name_fa": "کارت پارک در ساعات معین (پارکومتر)",
+  "category": "اخباری",
+  "image": "inso_crops/4750.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4753,
+  "name_fa": "کارت پارک در ساعات معین",
+  "category": "اخباری",
+  "image": "inso_crops/4753.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4756,
+  "name_fa": "کارت پارک ویژه موتورسیکلت در ساعات معین",
+  "category": "اخباری",
+  "image": "inso_crops/4756.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4760,
+  "name_fa": "کنترل مکانیزه محدوده طرح ترافیک",
+  "category": "اخباری",
+  "image": "inso_crops/4760.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4810,
+  "name_fa": "نظارت با دوربین پلیس",
+  "category": "اخباری",
+  "image": "inso_crops/4810.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4820,
+  "name_fa": "منطقه سرعت توصیه‌شده",
+  "category": "اخباری",
+  "image": "inso_crops/4820.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4825,
+  "name_fa": "پایان منطقه سرعت توصیه‌شده",
+  "category": "اخباری",
+  "image": "inso_crops/4825.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 22
+ },
+ {
+  "code": 4830,
+  "name_fa": "آزادراه",
+  "category": "اخباری",
+  "image": "inso_crops/4830.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4835,
+  "name_fa": "پایان آزادراه",
+  "category": "اخباری",
+  "image": "inso_crops/4835.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4916,
+  "name_fa": "ادغام جریان‌های حرکت",
+  "category": "اخباری",
+  "image": "inso_crops/4916.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4917,
+  "name_fa": "ادغام جریان‌های حرکت (دو خط)",
+  "category": "اخباری",
+  "image": "inso_crops/4917.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4918,
+  "name_fa": "ادغام جریان‌های حرکت (سه خط)",
+  "category": "اخباری",
+  "image": "inso_crops/4918.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4936,
+  "name_fa": "کاهش خطوط عبور",
+  "category": "اخباری",
+  "image": "inso_crops/4936.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4937,
+  "name_fa": "افزایش خطوط عبور",
+  "category": "اخباری",
+  "image": "inso_crops/4937.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 4938,
+  "name_fa": "افزایش خطوط عبور (انشعاب)",
+  "category": "اخباری",
+  "image": "inso_crops/4938.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 23
+ },
+ {
+  "code": 5006,
+  "name_fa": "خروج از بزرگراه یا آزادراه در ۳۰۰ متری",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5006.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5007,
+  "name_fa": "خروج از بزرگراه یا آزادراه در ۲۰۰ متری",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5007.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5008,
+  "name_fa": "خروج از بزرگراه یا آزادراه در ۱۰۰ متری",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5008.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5210,
+  "name_fa": "حمل با جرثقیل",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5210.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5220,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (کامیون یدک‌دار)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5220.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5223,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (تریلی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5223.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5224,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (کامیون)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5224.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5226,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (اتوبوس)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5226.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5227,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (سواری)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5227.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5228,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (موتورسیکلت)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5228.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5229,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (دوچرخه)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5229.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5230,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (تراموا)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5230.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5240,
+  "name_fa": "اختصاص علائم انتظامی به گروه خاصی از وسایل نقلیه (سواری با کاروان)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5240.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5241,
+  "name_fa": "محدوده اثر تابلو انتظامی",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5241.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 24
+ },
+ {
+  "code": 5242,
+  "name_fa": "محدوده اثر تابلو انتظامی (به راست)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5242.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5244,
+  "name_fa": "محدوده اثر تابلو انتظامی (دو طرف)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5244.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5250,
+  "name_fa": "فاصله از محل نصب تابلو تا شروع محل خطر",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5250.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5251,
+  "name_fa": "صفحه مکمل اعلام شروع اثر محل خطر تا مسافت معین",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5251.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5260,
+  "name_fa": "اختصاص مسیر حرکت مجاز برای گروه خاصی از وسایل نقلیه (فقط)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5260.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5263,
+  "name_fa": "صفحه مکمل علامت تلفن اضطراری (SOS)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5263.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5266,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (ایست)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5266.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5267,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (راه یک‌طرفه)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5267.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5270,
+  "name_fa": "صفحه مکمل مجوز تردد محدود (به جز افراد محلی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5270.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5273,
+  "name_fa": "صفحه مکمل مجوز تردد محدود (به جز اتوبوس‌های محلی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5273.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5276,
+  "name_fa": "صفحه مکمل مجوز توقف محدود در ساعات تعیین‌شده (برای بارگیری)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5276.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5277,
+  "name_fa": "صفحه مکمل مجوز توقف محدود در ساعات تعیین‌شده (خودروهای محلی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5277.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5280,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (افراد نابینا)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5280.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5281,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (افراد معلول)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5281.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5300,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (آب‌گرفتگی جاده)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5300.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5303,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (زمین بازی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5303.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 25
+ },
+ {
+  "code": 5306,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (مدرسه)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5306.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5307,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (تصادف)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5307.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5308,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (یخ‌زدگی)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5308.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5309,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (راه‌بند)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5309.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5400,
+  "name_fa": "صفحه توضیحی (حق تقدم با وسایل نقلیه روبه‌رو است)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5400.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5403,
+  "name_fa": "صفحه توضیحی (خطر خودروهای مقابل در وسط جاده)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5403.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5406,
+  "name_fa": "صفحه مکمل (با دنده سنگین تا ۳ کیلومتر)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5406.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5407,
+  "name_fa": "صفحه مکمل (با دنده سنگین ادامه دهید)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5407.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5408,
+  "name_fa": "صفحه مکمل (با دنده سنگین برانید)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5408.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5409,
+  "name_fa": "صفحه مکمل (با دنده سنگین برانید)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5409.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5500,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (راه با جداکننده وسط)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5500.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5501,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (ارتفاع ایمن)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5501.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5503,
+  "name_fa": "صفحه مکمل پیش‌آگاهی (وسایل نقلیه با طول زیاد قبل از عبور تماس بگیرند)",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5503.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5616,
+  "name_fa": "حق تقدم عبور در چهارراه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5616.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5617,
+  "name_fa": "حق تقدم عبور در چهارراه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5617.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5618,
+  "name_fa": "حق تقدم عبور در چهارراه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5618.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 26
+ },
+ {
+  "code": 5619,
+  "name_fa": "حق تقدم عبور در چهارراه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5619.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 27
+ },
+ {
+  "code": 5626,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5626.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 27
+ },
+ {
+  "code": 5627,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5627.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 27
+ },
+ {
+  "code": 5628,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5628.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 27
+ },
+ {
+  "code": 5629,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "مکمل (توضیحی)",
+  "image": "inso_crops/5629.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 27
+ },
+ {
+  "code": 6006,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "سایر",
+  "image": "inso_crops/6006.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28,
+  "note": "احتمالاً خطای چاپی استاندارد؛ شبیه تابلو خروج ۳۰۰ متری"
+ },
+ {
+  "code": 6007,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "سایر",
+  "image": "inso_crops/6007.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28,
+  "note": "احتمالاً خطای چاپی استاندارد؛ شبیه تابلو خروج ۲۰۰ متری"
+ },
+ {
+  "code": 6008,
+  "name_fa": "حق تقدم عبور در سه‌راه",
+  "category": "سایر",
+  "image": "inso_crops/6008.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28,
+  "note": "احتمالاً خطای چاپی استاندارد؛ شبیه تابلو خروج ۱۰۰ متری"
+ },
+ {
+  "code": 6011,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6011.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6012,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6012.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6021,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6021.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6022,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6022.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6031,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6031.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6032,
+  "name_fa": "فاصله تا گذرگاه ریلی",
+  "category": "سایر",
+  "image": "inso_crops/6032.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6041,
+  "name_fa": "حاشیه‌نمای چپ",
+  "category": "سایر",
+  "image": "inso_crops/6041.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6042,
+  "name_fa": "حاشیه‌نمای راست",
+  "category": "سایر",
+  "image": "inso_crops/6042.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6044,
+  "name_fa": "حاشیه‌نمای دوطرفه",
+  "category": "سایر",
+  "image": "inso_crops/6044.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6051,
+  "name_fa": "جهت‌نما به چپ",
+  "category": "سایر",
+  "image": "inso_crops/6051.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6052,
+  "name_fa": "جهت‌نما به راست",
+  "category": "سایر",
+  "image": "inso_crops/6052.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 28
+ },
+ {
+  "code": 6071,
+  "name_fa": "جهت‌نمای گروهی به چپ",
+  "category": "سایر",
+  "image": "inso_crops/6071.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6072,
+  "name_fa": "جهت‌نمای گروهی به راست",
+  "category": "سایر",
+  "image": "inso_crops/6072.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6081,
+  "name_fa": "مسیرنمای شانه راست",
+  "category": "سایر",
+  "image": "inso_crops/6081.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6082,
+  "name_fa": "مسیرنمای شانه چپ در راه‌های با میانگاه",
+  "category": "سایر",
+  "image": "inso_crops/6082.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6083,
+  "name_fa": "مسیرنمای شانه چپ در راه‌های بدون میانگاه",
+  "category": "سایر",
+  "image": "inso_crops/6083.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6206,
+  "name_fa": "کیلومترشمار (آزادراه)",
+  "category": "سایر",
+  "image": "inso_crops/6206.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6207,
+  "name_fa": "کیلومترشمار (بزرگراه و جاده)",
+  "category": "سایر",
+  "image": "inso_crops/6207.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6208,
+  "name_fa": "کیلومترشمار (آزادراه)",
+  "category": "سایر",
+  "image": "inso_crops/6208.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6209,
+  "name_fa": "کیلومترشمار (بزرگراه و جاده)",
+  "category": "سایر",
+  "image": "inso_crops/6209.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ },
+ {
+  "code": 6210,
+  "name_fa": "تراز آب",
+  "category": "سایر",
+  "image": "inso_crops/6210.png",
+  "source": "INSO 14815-1 (1392)",
+  "source_page": 29
+ }
+]
