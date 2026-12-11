@@ -129,7 +129,8 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 }
 .opt .label { flex: 1; }
 /* two answers per row: number on top, text below */
-.opts:not(.grid) .opt { flex-direction: column; align-items: flex-start; gap: 8px; min-height: 96px; padding: 12px 14px; }
+.opts:not(.grid) .opt { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 96px; padding: 12px 14px; }
+.opts:not(.grid) .opt .label { flex: none; }
 .opts:not(.grid) .opt .key { width: 30px; height: 30px; font-size: .9rem; }
 .opts:not(.grid) .opt .mark { position: absolute; top: 14px; inset-inline-end: 14px; }
 .opt .mark { width: 24px; height: 24px; flex-shrink: 0; fill: currentColor; }
@@ -162,7 +163,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .why:not(.bad) .badge { background: var(--success-container); color: var(--on-success-container); }
 .why.bad .badge { background: var(--error-container); color: var(--on-error-container); }
 .why p { margin: 0 0 12px; white-space: pre-line; }
-.step { animation: reveal .45s var(--spring) both; }
+.step { animation: reveal .45s var(--spring) both; scroll-margin-top: 120px; } /* clear the sticky bar */
 .step + .step { border-top: 1px dashed var(--outline-variant); padding-top: 14px; }
 .retry h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 700; }
 .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -386,6 +387,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 40px; align-items: center; padding-top: 28px; min-height: calc(100vh - 230px); }
   .q:has(.why) { align-items: start; } /* once the lesson opens, read from the top */
   .q-head { position: sticky; top: 110px; }
+  .step { scroll-margin-top: 170px; }
   .q-text { font-size: 1.6rem; }
   .plate { width: min(320px, 80%); margin-top: 28px; }
   .q-body .opts { margin-top: 0; }

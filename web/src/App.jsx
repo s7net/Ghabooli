@@ -261,7 +261,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
       {answered && (
         <section className={`why ${picked === q.answer ? '' : 'bad'}`} aria-live="polite">
           {steps.map((st, k) => (
-            <div key={k} ref={k === 0 ? latest : null} className={`step ${st.t}`} style={{ scrollMarginTop: 110, animationDelay: `${k * 60}ms` }}>
+            <div key={k} ref={k === 0 ? latest : null} className={`step ${st.t}`} style={{ animationDelay: `${k * 60}ms` }}>
               <Step st={st} q={q} picked={picked} fixed={fixed} onFixed={onFixed} label={label} />
             </div>
           ))}
