@@ -1,6 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 // Kenney Racing Pack sprites (CC0), see assets/kenney/LICENSE.txt
 import carPng from './assets/kenney/car.png';
+import carBlue from './assets/kenney/scene_blue.png';
+import carGreen from './assets/kenney/scene_green.png';
+import carYellow from './assets/kenney/scene_yellow.png';
+import { Ambulance } from './Scene.jsx';
+const CAR_IMG = { red: carPng, blue: carBlue, green: carGreen, yellow: carYellow };
+// each topic is its own region of the map, in turn
+const REGIONS = [
+  { id: 'meadow', name: 'چمنزار' },
+  { id: 'autumn', name: 'پاییز', tint: '#e8902f', op: .32 },
+  { id: 'desert', name: 'کویر', tint: '#ecd08a', op: .7 },
+  { id: 'snow', name: 'برف', tint: '#ffffff', op: .72 },
+];
 import treeLg from './assets/kenney/tree_large.png';
 import treeSm from './assets/kenney/tree_small.png';
 import rock1 from './assets/kenney/rock1.png';
@@ -34,19 +46,19 @@ function roadPath(pts) {
   return d;
 }
 
-function Car({ x, y, deg }) {
+function Car({ x, y, deg, id }) {
   return (
     <g className="rm-car" transform={`translate(${x} ${y}) rotate(${deg})`}>
       <ellipse cx="3" cy="5" rx="17" ry="30" fill="#00000038" filter="url(#rm-blur)" />
-      <image href={carPng} x="-19" y="-33" width="38" height="66" />
+      {id === 'amb' ? <g transform="scale(1.3)"><Ambulance /></g> : <image href={CAR_IMG[id] || carPng} x="-19" y="-33" width="38" height="66" />}
     </g>
   );
 }
 
-function Tree({ x, y, r, big, rot }) {
+function Tree({ x, y, r, big, rot, region }) {
   const sz = r * 2.3;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <g className={`rm-plant ${region}`} transform={`translate(${x} ${y}) rotate(${rot})`}>
       <circle cx={r * .3} cy={r * .4} r={r} fill="#00000022" />
       <image href={big ? treeLg : treeSm} x={-sz / 2} y={-sz / 2} width={sz} height={sz} />
     </g>
@@ -71,9 +83,9 @@ function Pond({ x, y, rx, ry, rot }) {
   );
 }
 
-function Bush({ x, y, r, rot }) {
+function Bush({ x, y, r, rot, region }) {
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <g className={`rm-plant ${region}`} transform={`translate(${x} ${y}) rotate(${rot})`}>
       <circle cx={r * .3} cy={r * .5} r={r * 1.1} fill="#00000022" />
       <circle cx={-r * .55} cy="0" r={r * .75} fill="#3f8a34" stroke="#2e5f24" strokeWidth="1.5" />
       <circle cx={r * .55} cy={r * .1} r={r * .7} fill="#3f8a34" stroke="#2e5f24" strokeWidth="1.5" />
@@ -133,7 +145,7 @@ function Birds({ x, y, dur, delay, flip }) {
   );
 }
 
-export default function RoadMap({ topics, progress, partial = {}, driveFrom, iconUrl, onPlay, onBack }) {
+export default function RoadMap({ topics, progress, partial = {}, driveFrom, iconUrl, onPlay, onBack, car: carId = 'red' }) {
   const levels = useMemo(() => topics.flatMap((t) => t.levels.map((l, k) => ({ ...l, topic: t, k }))), [topics]);
   const L = levels.length;
   const current = Math.min(levels.findIndex((l) => !(progress[l.id] >= 1)) >>> 0, L);
@@ -143,6 +155,16 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
     x: W / 2 + Math.sin(i * .85) * 92 + Math.sin(i * .31) * 30, y: H - BOTTOM - i * SP,
   })), [L, H]);
   const d = useMemo(() => roadPath(pts), [pts]);
+  // a band of the map per topic, in that topic's region; edges overlap so regions blend
+  const bands = useMemo(() => {
+    let i = 0;
+    return topics.map((t, k) => {
+      const first = i, last = i + t.levels.length - 1; i = last + 1;
+      const reg = REGIONS[k % REGIONS.length];
+      return { reg, top: pts[last + 1].y - SP * .8, bottom: pts[first + 1].y + SP * .8 };
+    });
+  }, [topics, pts]);
+  const regionAt = (y) => (bands.find((b) => y >= b.top + SP * .3 && y <= b.bottom - SP * .3) || bands.find((b) => y >= b.top && y <= b.bottom))?.reg.id || 'meadow';
 
   const scenery = useMemo(() => {
     const R = rand(11), samples = [], taken = [];
@@ -257,12 +279,21 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
               <rect width="22" height="22" fill="#3b3f47" /><circle cx="4" cy="5" r="1.2" fill="#4a4f59" /><circle cx="15" cy="12" r="1" fill="#30333a" /><circle cx="9" cy="18" r="1.3" fill="#474c55" /><circle cx="19" cy="3" r=".9" fill="#30333a" />
             </pattern>
             <radialGradient id="rm-glow"><stop offset="0" stopColor="#fff3b0" stopOpacity=".75" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
+            {REGIONS.filter((g) => g.tint).map((g) => (
+              <linearGradient key={g.id} id={`rm-band-${g.id}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor={g.tint} stopOpacity="0" /><stop offset=".22" stopColor={g.tint} stopOpacity={g.op} />
+                <stop offset=".78" stopColor={g.tint} stopOpacity={g.op} /><stop offset="1" stopColor={g.tint} stopOpacity="0" />
+              </linearGradient>
+            ))}
             <pattern id="rm-check" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff" /><rect width="6" height="6" fill="#23262c" /><rect x="6" y="6" width="6" height="6" fill="#23262c" /></pattern>
           </defs>
 
           <rect x={-pad} y="0" width={W + 2 * pad} height={H} fill="url(#rm-grass)" />
           {scenery.patches.map((p, k) => <ellipse key={k} cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} transform={`rotate(${p.rot} ${p.x} ${p.y})`} fill={p.light ? '#bcdc7d' : '#93bb58'} opacity=".45" />)}
 
+          {bands.map((b, k) => b.reg.tint && (
+            <rect key={`b${k}`} x={-pad} y={b.top} width={W + 2 * pad} height={b.bottom - b.top} fill={`url(#rm-band-${b.reg.id})`} />
+          ))}
           {scenery.ponds.map((p, k) => <Pond key={k} {...p} />)}
           {scenery.flowers.map((f, k) => (
             <g key={k}>{Array.from({ length: f.n }, (_, j) => {
@@ -290,15 +321,15 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
           })())}
 
           {scenery.fences.map((f, k) => <Fence key={k} pts={f} />)}
-          {scenery.bushes.map((b, k) => <Bush key={k} {...b} />)}
-          {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
+          {scenery.bushes.map((b, k) => <Bush key={k} {...b} region={regionAt(b.y)} />)}
+          {scenery.trees.map((t, k) => <Tree key={k} {...t} region={regionAt(t.y)} />)}
           {scenery.lamps.map((l, k) => <Lamp key={k} {...l} />)}
 
           {levels.map((lv, i) => {
             // sign goes on the roomier side of the road
             const p = pts[i + 1], side = p.x < W / 2 ? 1 : -1, sx = p.x + side * 78, lockedL = i > current, s = progress[lv.id] || 0;
             return (
-              <g key={lv.id} className={`rm-stop ${lockedL ? 'locked' : ''} ${i === current ? 'now' : ''} ${i === sel ? 'sel' : ''} ${s ? 'done' : ''}`}
+              <g key={lv.id} className={`rm-stop ${lv.boss ? 'boss' : ''} ${lockedL ? 'locked' : ''} ${i === current ? 'now' : ''} ${i === sel ? 'sel' : ''} ${s ? 'done' : ''}`}
                 role="button" tabIndex={0} aria-label={`مرحله ${fa(i + 1)}${lockedL ? '، قفل' : ''}`}
                 onClick={() => pick(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && pick(i)}>
                 <line x1={p.x + side * 30} y1={p.y} x2={sx} y2={p.y + 18} className="rm-post" />
@@ -306,6 +337,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
                 <text x={p.x} y={p.y + 7} className="rm-num">{fa(i + 1)}</text>
                 <g transform={`translate(${sx} ${p.y - 16})`}>
                   <rect x="-29" y="-29" width="58" height="58" rx="14" className="rm-plate" />
+                  {lv.boss && <path className="rm-crown" d="M-14 -30 l-4 -14 9 7 9 -12 9 12 9 -7 -4 14Z" />}
                   <image href={iconUrl(lv.icon)} x="-23" y="-23" width="46" height="46" opacity={lockedL ? .45 : 1} />
                   <text y="46" className="rm-name">{lv.name}</text>
                   {lockedL
@@ -326,7 +358,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
             <text x="-20" y="36" className="rm-lic-pass">قبولی!</text>
           </g>
 
-          <Car {...car} />
+          <Car {...car} id={carId} />
           <g className="rm-sky" aria-hidden="true">
             {scenery.clouds.map((c, k) => <Cloud key={k} {...c} />)}
             {scenery.birds.map((b, k) => <Birds key={k} {...b} />)}
@@ -346,7 +378,7 @@ export default function RoadMap({ topics, progress, partial = {}, driveFrom, ico
           <svg viewBox="0 0 24 24"><path d="M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6Z" /></svg>
         </md-icon-button>
         <div className="r3-info">
-          <small>مرحله {fa(sel + 1)}، {fa(l.items.length)} سؤال</small>
+          <small>{l.boss ? 'امتحان آخر این موضوع' : `مرحله ${fa(sel + 1)}`}، {fa(l.items.length + (l.review?.length || 0))} سؤال</small>
           <b>{l.name}</b>
           <span className="r3-stars" aria-label={`${fa(st)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < st ? 'on' : ''}>★</i>)}</span>
         </div>

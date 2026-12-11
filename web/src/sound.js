@@ -9,10 +9,11 @@ export const isMuted = () => muted;
 export const toggleMute = () => { muted = !muted; localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); return muted; };
 
 const clips = {};
-const play = (url, vol) => () => {
+const play = (url, vol) => (rate = 1) => {
   if (muted) return;
   const a = (clips[url] ??= Object.assign(new Audio(url), { preload: 'auto' }));
   a.volume = vol;
+  a.preservesPitch = false; a.playbackRate = rate; // a streak of right answers rings a little higher each time
   a.currentTime = 0;
   a.play().catch(() => {}); // blocked autoplay or no audio: stay silent
 };

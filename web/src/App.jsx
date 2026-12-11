@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import allSigns from '../../data/signs/signs.json';
 import rules from './rules.json';
 import { ruleFor } from './signs-explain.js';
-import { EXAM, TOPICS, buildRoad, buildSet, levelSet, ruleQuestion, sceneQuestion, shuffle, signQuestion, stageSet, stars, topicOf, usableSigns } from './questions.js';
+import { EXAM, TOPICS, buildRoad, buildSet, dailySet, levelSet, ruleQuestion, sceneQuestion, shuffle, signQuestion, stageSet, stars, topicOf, usableSigns } from './questions.js';
 import { SCENES } from './scenes.js';
 import { SCENE_STAGES } from './scenes.js';
-import { GOALS, answeredToday, count, due, dueCount, goal, resetProgress, review, setGoal, streak, touchStreak } from './progress.js';
+import { GOALS, answeredToday, bests, collect, count, dailyCount, dailyResult, due, dueCount, goal, noteBest, resetProgress, review, saveDaily, seedSeen, seen, setGoal, streak, today as dayKey, touchStreak } from './progress.js';
+import { CARS, CAR_KEY, badges, carOpen, myCar, newBadges } from './rewards.js';
 import Scene from './Scene.jsx';
-import { Cards, Junction, Library, Licence, Ready, Support } from './Extras.jsx';
+import { Cards, Junction, Library, Licence, Ready, Rewards, Support } from './Extras.jsx';
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
 import { Dialogs, ask } from './dialog.jsx';
@@ -71,6 +72,15 @@ export function lesson(q, picked) {
   return steps;
 }
 
+// the daily challenge result as text with coloured squares, ready to paste anywhere
+const dailyText = (marks) => `چالش امروز قبولی، ${new Date().toLocaleDateString('fa-IR')}\n${marks.map((m) => (m ? '🟩' : '🟥')).join('')}  ${fa(marks.filter(Boolean).length)} از ${fa(marks.length)}\n${location.origin}/daily`;
+async function shareText(text) {
+  try {
+    if (navigator.share) { await navigator.share({ text }); return ''; }
+    await navigator.clipboard.writeText(text); return 'کپی شد';
+  } catch { return ''; } // closed the share sheet
+}
+
 const Svg = ({ d, className }) => <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><path d={d} /></svg>;
 
 // where the user is (screen, question, answers), so a refresh lands in the same place
@@ -84,9 +94,9 @@ const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY))
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
-const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کتابخونه تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم', support: 'پشتیبانی و بازیابی' };
-const MODE_TITLES = { exam: 'آزمون کامل', quick: 'آزمون سریع', mistakes: 'مرور امروز', retry: 'تمرین اشتباه‌ها', scenes: 'حق تقدم', topic: 'تمرین موضوعی' };
-const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes', 'support']; // screens that are not a run of questions
+const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کلکسیون تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم', support: 'پشتیبانی و بازیابی', rewards: 'نشان‌ها و ماشین‌ها' };
+const MODE_TITLES = { exam: 'آزمون کامل', quick: 'آزمون سریع', mistakes: 'مرور امروز', retry: 'تمرین اشتباه‌ها', scenes: 'حق تقدم', topic: 'تمرین موضوعی', daily: 'چالش امروز' };
+const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes', 'support', 'rewards']; // screens that are not a run of questions
 export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : run.stage != null ? `/scenes/${run.stage + 1}` : `/${run.mode}`);
 const topicSet = (name) => shuffle([...signs.map((x) => signQuestion(x, signs)), ...rules.map(ruleQuestion), ...SCENES.map(sceneQuestion)].filter((q) => topicOf(q) === name)).slice(0, 12);
 const stageRun = (n) => ({ ...newRun('scenes', stageSet(n)), stage: n });
@@ -101,10 +111,12 @@ function stateFor(path, cur) {
   const sg = path.match(/^\/scenes\/(\d+)$/);
   if (sg && SCENE_STAGES[sg[1] - 1]) return fresh(stageRun(sg[1] - 1));
   if (['/exam', '/quick'].includes(path)) return fresh(newRun(path.slice(1)));
+  if (path === '/daily' && !dailyResult()) return fresh(newRun('daily', dailySet(dayKey(), signs, rules)));
   if (path === '/mistakes' && missCount(loadMiss())) return fresh(newRun('mistakes'));
   return fresh(null, VIEWS.includes(path.slice(1)) ? path.slice(1) : 'home');
 }
 const openSign = Number(location.pathname.match(/^\/signs\/(\d+)$/)?.[1]) || null; // a shared sign link
+seedSeen(LEVELS.filter((l) => l.kind === 'sign' && (loadRoad()[l.id] || 0) >= 1).flatMap((l) => l.items.map((x) => x.code)));
 const init = openSign ? fresh(null, 'signs') : stateFor(location.pathname, saved);
 history.replaceState(null, '', pathOf(init.run, init.view));
 
@@ -121,6 +133,18 @@ export default function App() {
   const [days, setStreak] = useState(streak);
   const [best, setBest] = useState(loadBest);
   const [today, setToday] = useState(answeredToday);
+  const [toast, setToast] = useState(null);
+  const [signFocus, setSignFocus] = useState(openSign);
+  const ctx = () => ({ levels: LEVELS, prog, stages: SCENE_STAGES.length, stageBest: best, seen: seen() || {}, signs, streakBest: streak().best, dailies: dailyCount(), bests: bests() });
+  // a newly earned badge gets a short toast, checked whenever the screen changes
+  const screenNow = !run ? view : done ? 'result' : 'question';
+  useEffect(() => {
+    const fresh = newBadges(badges(ctx()));
+    if (!fresh.length) return;
+    setToast(fresh[0]); sound.right(1.25);
+    const t = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(t);
+  }, [screenNow]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const t = run ? (run.level ? `مرحله ${fa(run.level.id + 1)} جاده` : run.stage != null ? `حق تقدم، مرحله ${fa(run.stage + 1)}` : run.topic || MODE_TITLES[run.mode])
       : VIEW_TITLES[view];
@@ -186,16 +210,18 @@ export default function App() {
     review(q, i !== q.answer);
     count(topicOf(q), i === q.answer);
     setStreak(touchStreak() && streak());
-    (i === q.answer ? sound.right : sound.wrong)();
+    const combo = i === q.answer ? (run.combo || 0) + 1 : 0;
+    if (i === q.answer) { sound.right(1 + Math.min(combo - 1, 8) * .035); if (q.sign) collect(q.sign.code); noteBest('combo', combo); } else sound.wrong();
     if (!sound.isMuted()) navigator.vibrate?.(i === q.answer ? 12 : [40, 50, 40]);
     setMiss(loadMiss());
     setToday(answeredToday());
-    setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
+    setRun((r) => ({ ...r, combo, answers: Object.assign([...r.answers], { [r.i]: i }) }));
   };
   const next = () => {
     setFixed(false);
     if (run.i < run.qs.length - 1) return setRun((r) => ({ ...r, i: r.i + 1 }));
     setDone(true);
+    if (run.mode === 'daily') saveDaily(run.qs.map((q, k) => run.answers[k] === q.answer));
     if (run.stage != null) {
       const right = run.qs.filter((q, i) => run.answers[i] === q.answer).length, st = stars(right, run.qs.length);
       if (st > (best[run.stage] || 0)) { const b = { ...best, [run.stage]: st }; localStorage.setItem(BEST_KEY, JSON.stringify(b)); setBest(b); }
@@ -217,7 +243,9 @@ export default function App() {
   // an exam is marked once it ends (by the button or the clock): progress learns from every answer at that point
   useEffect(() => {
     if (!blind || !done || run.graded) return;
-    run.qs.forEach((q, k) => { const a = run.answers[k]; if (a == null) return; review(q, a !== q.answer); count(topicOf(q), a === q.answer); });
+    run.qs.forEach((q, k) => { const a = run.answers[k]; if (a == null) return; review(q, a !== q.answer); count(topicOf(q), a === q.answer); if (a === q.answer && q.sign) collect(q.sign.code); });
+    const right = run.qs.filter((q, k) => run.answers[k] === q.answer).length;
+    noteBest('exam', right); if (right >= EXAM.pass) noteBest('examsPassed', 1, true);
     if (run.answers.some((a) => a != null)) setStreak(touchStreak() && streak());
     setMiss(loadMiss()); setToday(answeredToday());
     setRun((r) => ({ ...r, graded: true }));
@@ -264,7 +292,7 @@ export default function App() {
   return (
     <>
       {screen === 'road' && (
-        <RoadMap topics={road} progress={prog} partial={part} driveFrom={driveFrom} iconUrl={byCode}
+        <RoadMap topics={road} progress={prog} partial={part} driveFrom={driveFrom} iconUrl={byCode} car={myCar()}
           onPlay={playLevel} onBack={() => { setDriveFrom(null); setView('home'); }} />
       )}
       {(screen === 'question' || screen === 'result') && <header className="bar">
@@ -278,6 +306,7 @@ export default function App() {
                   onClick={async () => (await ask('جواب‌هایی که توی این دور دادی پاک می‌شه.', { title: 'از اول شروع بشه؟', ok: 'از اول', cancel: 'ادامه' })) && (run.level ? playLevel(run.level, true) : run.stage != null ? playStage(run.stage) : run.mode === 'topic' ? start('topic', topicSet(run.topic)) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
               )}
               {run.timed && <span className={`clock ${left <= 60 ? 'low' : ''}`} aria-label="زمان باقی‌مانده" role="timer">{fa(Math.floor(left / 60))}:{fa(String(left % 60).padStart(2, '0'))}</span>}
+              {!blind && run.combo >= 3 && <span key={run.combo} className="combo">{fa(run.combo)} تا پشت سر هم</span>}
               {run.timed && <span className="sr" aria-live="assertive">{left <= 60 && left > 55 ? 'فقط یک دقیقه مونده' : ''}</span>}
             </>
           ) : <h1 className="brand">قبولی</h1>}
@@ -286,13 +315,17 @@ export default function App() {
       </header>}
 
       <main className={`shell s-${screen}`} aria-live="polite">
-        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : VIEWS.includes(m) ? setView(m) : start(m))}
+        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : m === 'daily' ? (dailyResult() ? shareText(dailyText(dailyResult())) : start('daily', dailySet(dayKey(), signs, rules)))
+          : m === 'signs' ? (setSignFocus(null), setView('signs')) : VIEWS.includes(m) ? setView(m) : start(m))}
           misses={missCount(miss)} done={passed} total={LEVELS.length} days={days} today={today}
-          stagesDone={Object.values(best).filter((b) => b > 0).length} />}
+          stagesDone={Object.values(best).filter((b) => b > 0).length} collected={Object.keys(seen() || {}).length} signsN={signs.length}
+          daily={dailyResult()} badgesN={badges(ctx()).filter((b) => b.got).length} />}
+        {screen === 'rewards' && <Rewards badges={badges(ctx())} cars={CARS} ctx={{ stars: Object.values(prog).reduce((a, b) => a + b, 0) + Object.values(best).reduce((a, b) => a + b, 0), roadDone: firstOpen() < 0 }}
+          carOpen={carOpen} car={myCar()} onCar={(id) => localStorage.setItem(CAR_KEY, id)} signUrl={byCode} onBack={home} />}
         {screen === 'cards' && <Cards signs={signs} img={img} explain={ruleFor} onBack={home} onReview={(sign, wrong) => { review({ kind: 'pick-name', id: sign.code }, wrong); count(topicOf({ kind: 'pick-name', sign }), !wrong); setStreak(touchStreak() && streak()); }} />}
         {screen === 'scenes' && <Junction stages={SCENE_STAGES} best={best} signUrl={byCode} onPlay={playStage} onBack={home} />}
         {screen === 'support' && <Support onBack={home} />}
-        {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} first={openSign} />}
+        {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} first={signFocus} seen={seen() || {}} dueSigns={miss.signs} />}
         {screen === 'ready' && <Ready topics={TOPICS} onBack={home} onStart={(m) => (m === 'road' ? setView('road') : start(m))}
           onTopic={(name) => { start('topic', topicSet(name)); setRun((r) => ({ ...r, topic: name })); }}
           onReset={() => { resetProgress(); location.assign('/'); }} />}
@@ -307,6 +340,7 @@ export default function App() {
       </main>
 
       <Dialogs />
+      {toast && <div className="toast" role="status"><img src={byCode(toast.icon)} alt="" /><div><small>نشان تازه گرفتی</small><b>{toast.name}</b></div></div>}
       {screen === 'question' && (learned || blind) && (
         <div className="dock"><div className="dock-inner">
           {blind ? <ExamControls run={run} onGo={go} onFinish={finish} /> : <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>}
@@ -371,7 +405,8 @@ function Wheel() {
   );
 }
 
-function Home({ onStart, misses, done, total, days, today, stagesDone }) {
+const MILESTONES = [3, 7, 14, 30, 50, 100];
+function Home({ onStart, misses, done, total, days, today, stagesDone, collected, signsN, daily, badgesN }) {
   const [muted, setMuted] = useState(sound.isMuted);
   const online = useOnline();
   const [, bump] = useState(0);
@@ -379,12 +414,14 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
   const install = useInstall();
   const modes = [
     { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} مرحله از ${fa(total)} رد شده، ادامه بده` : `${fa(total)} مرحله، از آسون به سخت`, primary: true, wide: true },
+    { mode: 'daily', code: 1500, title: 'چالش امروز', sub: daily ? <span className="d-grid" aria-label={`${fa(daily.filter(Boolean).length)} از ${fa(daily.length)} درست، فردا دوباره`}>{daily.map((ok, k) => <i key={k} className={ok ? 'ok' : ''} />)}</span> : '۵ سؤال، برای همه یکی', fresh: !daily },
     { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال منتظر مرورن` : 'امروز چیزی برای مرور نیست', off: !misses },
     { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال، حدود ۵ دقیقه` },
     { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `مثل آزمون واقعی: ${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
     { mode: 'scenes', code: 1013, title: 'حق تقدم', sub: stagesDone ? `${fa(stagesDone)} از ${fa(SCENE_STAGES.length)} مرحله رد شده` : `${fa(SCENE_STAGES.length)} مرحله تصویری` },
     { mode: 'cards', code: 3510, title: 'فلش‌کارت تابلوها', sub: 'ببین، حدس بزن، برگردون' },
-    { mode: 'signs', code: 4310, title: 'کتابخونه تابلوها', sub: 'همه تابلوها با توضیح' },
+    { mode: 'signs', code: 4310, title: 'کلکسیون تابلوها', sub: `${fa(collected)} از ${fa(signsN)} جمع شده` },
+    { mode: 'rewards', code: 4458, title: 'نشان‌ها و ماشین‌ها', sub: `${fa(badgesN)} نشان گرفتی` },
     { mode: 'ready', code: 4810, title: 'چقدر آماده‌ای؟', sub: 'آمادگیت در هر موضوع' },
     { mode: 'licence', code: 1168, title: 'گواهی‌نامه من', sub: done >= total ? 'آماده‌ست، بگیرش' : `${fa(total - done)} مرحله مونده` },
   ];
@@ -395,8 +432,9 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
         <h1 className="name">قبولی</h1>
         <p className="slogan">از همون بار اول.</p>
         <div className="hero-tools">
-          <span className={`streak ${days.today ? 'on' : ''}`} title={`بهترین: ${fa(days.best)} روز`}>
-            <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم` : 'امروز شروع کن'}
+          <span className={`streak ${days.today ? 'on' : ''} ${MILESTONES.includes(days.n) && days.today ? 'gold' : ''}`}
+            title={`بهترین: ${fa(days.best)} روز. اگه یه روز جا بندازی، هفته‌ای یک بار زنجیره نمی‌شکنه${days.freeze ? '' : ' (این هفته استفاده شده)'}.`}>
+            <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم${MILESTONES.includes(days.n) && days.today ? '، عالیه!' : ''}` : 'امروز شروع کن'}
           </span>
           <span className={`streak today ${today >= goal() ? 'met' : ''}`} style={{ '--g': Math.min(today / goal(), 1) }}>امروز {fa(today)} از {fa(goal())} سؤال</span>
           {!online && <span className="streak off">بدون اینترنت</span>}
@@ -406,7 +444,7 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
       </div>
       <div className="modes">
         {modes.map((m) => (
-          <button key={m.mode} className={`mode ${m.primary ? 'primary' : ''} ${m.wide ? 'wide' : ''}`} disabled={m.off} onClick={() => onStart(m.mode)}>
+          <button key={m.mode} className={`mode ${m.primary ? 'primary' : ''} ${m.wide ? 'wide' : ''} ${m.fresh ? 'fresh' : ''}`} disabled={m.off} onClick={() => onStart(m.mode)}>
             <div className="tile"><img src={byCode(m.code)} alt="" /></div>
             <div><b>{m.title}</b><span>{m.sub}</span></div>
             <md-ripple></md-ripple><md-focus-ring></md-focus-ring>
@@ -574,29 +612,29 @@ function Retry({ q, fixed, onFixed, label }) {
   );
 }
 
+// how many more right answers the next star needed (stars: 3 = all right, 2 = one wrong, 1 = 70%)
+const need = (right, n) => { const st = stars(right, n); return (st === 0 ? Math.ceil(n * .7) : st === 1 ? n - 1 : n) - right; };
 function Result({ run, used, onHome, onRetry, onAgain, onNext }) {
   const wrong = run.qs.filter((q, i) => run.answers[i] !== q.answer);
   const right = run.qs.length - wrong.length;
   const st = run.level || run.stage != null ? stars(right, run.qs.length) : null;
   const back = run.level ? 'بازگشت به جاده' : 'بازگشت به مرحله‌ها';
   const [shared, setShared] = useState('');
-  const share = async () => {
-    const text = `${fa(right)} از ${fa(run.qs.length)} سؤال آیین‌نامه رو درست زدم.`;
-    try {
-      if (navigator.share) await navigator.share({ title: 'قبولی', text, url: location.origin });
-      else { await navigator.clipboard.writeText(`${text} ${location.origin}`); setShared('کپی شد'); }
-    } catch { /* closed the share sheet */ }
-  };
+  const share = async () => setShared(await shareText(run.mode === 'daily'
+    ? dailyText(run.qs.map((q, k) => run.answers[k] === q.answer))
+    : `${fa(right)} از ${fa(run.qs.length)} سؤال آیین‌نامه رو درست زدم.\n${location.origin}`));
   const byTopic = run.qs.length >= 10 ? Object.entries(wrong.reduce((a, q) => ({ ...a, [topicOf(q)]: (a[topicOf(q)] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
   const out = run.timed && used >= EXAM.minutes * 60;
   return (
     <section className="result">
       {st === 3 && <div className="burst" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${k * 360 / 14}deg`, '--d': `${(k % 3) * 60}ms` }} />)}</div>}
+      {run.mode === 'daily' && <p className="d-grid big" aria-hidden="true">{run.qs.map((q, k) => <i key={k} className={run.answers[k] === q.answer ? 'ok' : ''} />)}</p>}
       {st != null && <p className="big-stars" aria-label={`${fa(st)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < st ? 'on' : ''} style={{ animationDelay: `${k * .18}s` }}>★</i>)}</p>}
       <h2>{wrong.length ? `${fa(right)} از ${fa(run.qs.length)} درست` : 'همه رو درست زدی'}</h2>
       {out && <p className="verdict-line bad">وقت تموم شد. سؤال‌هایی که جواب ندادی غلط حساب شدن.</p>}
       {run.timed && !out && <p className="time-used">در {fa(Math.floor(used / 60))} دقیقه و {fa(used % 60)} ثانیه</p>}
       {run.mode === 'exam' && <p className={`verdict-line ${right >= EXAM.pass ? 'ok' : 'bad'}`}>{right >= EXAM.pass ? 'اگه آزمون واقعی بود، قبول شده بودی.' : `برای قبولی حداقل ${fa(EXAM.pass)} جواب درست لازمه. ${fa(EXAM.pass - right)} تای دیگه مونده.`}</p>}
+      {st != null && st < 3 && need(right, run.qs.length) <= 2 && <p className="near">فقط {fa(need(right, run.qs.length))} سؤال تا {fa(st + 1)} ستاره فاصله داشتی. یه بار دیگه؟</p>}
       <p className="lead">{st === 0 ? 'برای رد شدن از این مرحله باید بیشتر سؤال‌ها رو درست بزنی. توضیح‌ها رو یه بار دیگه ببین و دوباره امتحان کن.'
         : st ? (run.level ? 'مرحله رد شد. ماشینت توی جاده یه قدم جلو رفت.' : 'این مرحله‌ی حق تقدم رو رد کردی.')
         : wrong.length ? `${fa(wrong.length)} سؤال مونده که باید یه بار دیگه ببینی.` : 'حالا یه دور آزمون کامل بزن.'}</p>
@@ -614,7 +652,7 @@ function Result({ run, used, onHome, onRetry, onAgain, onNext }) {
             <md-filled-tonal-button onClick={onHome}>{run.mode === 'topic' ? 'بازگشت به آمادگی' : 'بازگشت به صفحه اول'}</md-filled-tonal-button>
           </>
         )}
-        {right > 0 && <md-outlined-button onClick={share}>{shared || 'فرستادن نتیجه برای دوستات'}</md-outlined-button>}
+        {(right > 0 || run.mode === 'daily') && <md-outlined-button onClick={share}>{shared || (run.mode === 'daily' ? 'فرستادن نتیجه‌ی چالش' : 'فرستادن نتیجه برای دوستات')}</md-outlined-button>}
       </div>
       {byTopic.length > 0 && (
         <div className="by-topic">

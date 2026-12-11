@@ -2,7 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from './questions.js';
 import { FULL, backup, due, readiness, restore, undo, undoInfo } from './progress.js';
-import Scene from './Scene.jsx';
+import Scene, { Ambulance } from './Scene.jsx';
+import carRed from './assets/kenney/car.png';
+import carBlue from './assets/kenney/scene_blue.png';
+import carGreen from './assets/kenney/scene_green.png';
+import carYellow from './assets/kenney/scene_yellow.png';
 import { ask } from './dialog.jsx';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
@@ -75,7 +79,7 @@ export function Cards({ signs, img, explain, onBack, onReview }) {
 // ---------- library: every sign, searchable, with its explanation ----------
 const norm = (t) => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').trim();
 const CATS = ['همه', 'انتظامی', 'اخطاری', 'اخباری'];
-export function Library({ signs, img, explain, onBack, first }) {
+export function Library({ signs, img, explain, onBack, first, seen = {}, dueSigns = [] }) {
   const [q, setQ] = useState(''), [cat, setCat] = useState('همه'), [open, setOpen] = useState(() => signs.find((s) => s.code === first) || null);
   // runs before App's own address update on the first render, so only touch an address that is already ours
   useEffect(() => { if (location.pathname.startsWith('/signs')) history.replaceState(null, '', open ? `/signs/${open.code}` : '/signs'); }, [open]);
@@ -94,7 +98,12 @@ export function Library({ signs, img, explain, onBack, first }) {
 
   return (
     <section className="x-page">
-      <Top title="کتابخونه تابلوها" onBack={onBack} />
+      <Top title="کلکسیون تابلوها" onBack={onBack} />
+      {(() => { const n = signs.filter((s) => seen[s.code]).length; return (
+        <div className="collect">
+          <p><b>{fa(n)} از {fa(signs.length)}</b> تابلو جمع کردی. هر تابلو اولین باری که درست جوابش رو بدی رنگی می‌شه؛ اونایی که «مرور» دارن رو یادت رفته.</p>
+          <div className="bar-track"><i style={{ width: `${(n / signs.length) * 100}%` }} /></div>
+        </div>); })()}
       <input className="x-search" type="search" placeholder="جستجو: ایست، سبقت، پارک…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="جستجوی تابلو" />
       <div className="x-chips" role="tablist">
         {CATS.map((c) => <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>)}
@@ -102,7 +111,11 @@ export function Library({ signs, img, explain, onBack, first }) {
       <p className="x-hint">{fa(list.length)} تابلو</p>
       <ul className="lib">
         {list.map((s) => (
-          <li key={s.code}><button onClick={() => setOpen(s)}><img src={img(s)} alt="" loading="lazy" /><span>{s.name_fa}</span></button></li>
+          <li key={s.code} className={!seen[s.code] ? 'not-yet' : dueSigns.includes(s.code) ? 'fading' : ''}>
+            <button onClick={() => setOpen(s)} aria-label={`${s.name_fa}${!seen[s.code] ? '، هنوز جمع نشده' : dueSigns.includes(s.code) ? '، نیاز به مرور' : ''}`}>
+              <img src={img(s)} alt="" loading="lazy" /><span>{s.name_fa}</span>{dueSigns.includes(s.code) && seen[s.code] && <em>مرور</em>}
+            </button>
+          </li>
         ))}
       </ul>
       {!list.length && <p className="x-hint">تابلویی با این اسم پیدا نشد.</p>}
@@ -359,6 +372,51 @@ export function Support({ onBack }) {
         <a className="sup-link" href="https://github.com/s7net/Ghabooli/issues/new" target="_blank" rel="noopener">نوشتن گزارش در GitHub</a>
         <p className="sup-note">نسخه‌ی {__BUILD__.replace(/-/g, '/').replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])}</p>
       </div>
+    </section>
+  );
+}
+
+// ---------- badges and cars ----------
+const CAR_IMG = { red: carRed, blue: carBlue, green: carGreen, yellow: carYellow };
+export function Rewards({ badges, cars, ctx, carOpen, car, onCar, signUrl, onBack }) {
+  const [tab, setTab] = useState('badges'), [mine, setMine] = useState(car);
+  const got = badges.filter((b) => b.got).length;
+  return (
+    <section className="x-page">
+      <Top title="نشان‌ها و ماشین‌ها" onBack={onBack} />
+      <div className="x-chips" role="tablist">
+        <button role="tab" aria-selected={tab === 'badges'} className={tab === 'badges' ? 'on' : ''} onClick={() => setTab('badges')}>نشان‌ها ({fa(got)} از {fa(badges.length)})</button>
+        <button role="tab" aria-selected={tab === 'cars'} className={tab === 'cars' ? 'on' : ''} onClick={() => setTab('cars')}>ماشین‌ها</button>
+      </div>
+      {tab === 'badges' ? (
+        <ul className="badges">
+          {badges.map((b) => (
+            <li key={b.id} className={b.got ? 'got' : ''}>
+              <span className="b-medal"><img src={signUrl(b.icon)} alt="" /></span>
+              <b>{b.name}</b><small>{b.got ? 'گرفتی' : b.how}</small>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <p className="x-hint">ستاره‌هات: {fa(ctx.stars)}. با ستاره‌های جاده و حق تقدم ماشین‌های تازه باز می‌شه.</p>
+          <ul className="garage">
+            {cars.map((c) => {
+              const open = carOpen(c, ctx);
+              return (
+                <li key={c.id}>
+                  <button className={`${mine === c.id ? 'mine' : ''} ${open ? '' : 'shut'}`} disabled={!open} aria-pressed={mine === c.id}
+                    onClick={() => { onCar(c.id); setMine(c.id); }}>
+                    <span className="g-car">{c.id === 'amb' ? <svg viewBox="-20 -30 40 60"><Ambulance /></svg> : <img src={CAR_IMG[c.id]} alt="" />}</span>
+                    <b>{c.name}</b>
+                    <small>{mine === c.id ? 'ماشین الانت' : open ? 'انتخاب' : c.hint || `${fa(c.need)} ستاره لازمه`}</small>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

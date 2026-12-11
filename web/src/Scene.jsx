@@ -17,15 +17,16 @@ const PATHS = {
 };
 const rot = (x, y, deg) => { const a = (deg * Math.PI) / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
 
+export const Ambulance = () => (
+  <g>
+    <rect x="-14" y="-24" width="28" height="48" rx="7" fill="#fff" stroke="#23262c" strokeWidth="2.5" />
+    <rect x="-10" y="-17" width="20" height="8" rx="2" fill="#9cc8e8" stroke="#23262c" strokeWidth="1.5" />
+    <path d="M-3 0h6v4h4v6h-4v4h-6v-4h-4v-6h4Z" transform="translate(0 -1)" fill="#e2483d" />
+    <rect className="sc-siren" x="-9" y="-6" width="8" height="4" rx="1.5" fill="#e2483d" /><rect className="sc-siren b" x="1" y="-6" width="8" height="4" rx="1.5" fill="#3d7be2" />
+  </g>
+);
 function Vehicle({ c }) {
-  if (c === 'amb') return (
-    <g>
-      <rect x="-14" y="-24" width="28" height="48" rx="7" fill="#fff" stroke="#23262c" strokeWidth="2.5" />
-      <rect x="-10" y="-17" width="20" height="8" rx="2" fill="#9cc8e8" stroke="#23262c" strokeWidth="1.5" />
-      <path d="M-3 0h6v4h4v6h-4v4h-6v-4h-4v-6h4Z" transform="translate(0 -1)" fill="#e2483d" />
-      <rect className="sc-siren" x="-9" y="-6" width="8" height="4" rx="1.5" fill="#e2483d" /><rect className="sc-siren b" x="1" y="-6" width="8" height="4" rx="1.5" fill="#3d7be2" />
-    </g>
-  );
+  if (c === 'amb') return <Ambulance />;
   if (c === 'bus') return (
     <g>
       <rect x="-16" y="-38" width="32" height="76" rx="6" fill="#ffc21a" stroke="#23262c" strokeWidth="2.5" />
