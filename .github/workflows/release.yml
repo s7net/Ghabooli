@@ -6,6 +6,15 @@ name: release
 on:
   push:
     tags: ['v*']
+  # rebuild a version that already has a release (e.g. after adding the signing secrets): Actions → release → Run workflow
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Version tag, e.g. v1.0.0'
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -18,6 +27,8 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -39,16 +50,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           cd android
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 -d > release.jks
             printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > keystore.properties
             ./gradlew assembleRelease -PversionCode=${{ github.run_number }} -PversionName="$VERSION"
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/ghabooli-$GITHUB_REF_NAME.apk"
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/ghabooli-$TAG.apk"
           else
             ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName="$VERSION"
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ghabooli-$GITHUB_REF_NAME-test.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ghabooli-$TAG-test.apk"
           fi
           rm -f release.jks keystore.properties
 
@@ -56,4 +67,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: .
-        run: gh release create "$GITHUB_REF_NAME" ghabooli-*.apk --title "قبولی $GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # a signed build replaces the test build of the same version
+            if [ -e "ghabooli-$TAG.apk" ]; then gh release delete-asset "$TAG" "ghabooli-$TAG-test.apk" -y || true; fi
+            gh release upload "$TAG" ghabooli-*.apk --clobber
+          else
+            gh release create "$TAG" ghabooli-*.apk --title "قبولی $TAG" --notes-file .github/release-notes.md --generate-notes
+          fi
