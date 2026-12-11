@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
-const W = 400, SP = 150, BOTTOM = 230, TOP = 330; // map units; the SVG scales to the screen width
+const W = 400, SP = 150, BOTTOM = 230, TOP = 330, X0 = 700, ROAD_PX = 500; // map units; the SVG scales to the screen width
 const rand = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646; // same scenery every visit
 
 // Point and heading on the smooth road through pts at fractional index t (Catmull-Rom as cubic Bézier).
@@ -78,20 +78,20 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
     const clear = (x, y, gap) => samples.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > gap * gap);
     const trees = [], flowers = [], ponds = [], rocks = [];
     const greens = [['#3f7a3a', '#4f8d3f', '#6aa64f'], ['#2f6b3a', '#3f7d45', '#5b9a5a'], ['#5d9a45', '#76ad4b', '#96c46a']];
-    for (let k = 0; k < L * 9; k++) {
-      const x = R() * W, y = R() * H, r = 12 + R() * 16;
+    for (let k = 0; k < L * 40; k++) {
+      const x = R() * (W + 2 * X0) - X0, y = R() * H, r = 12 + R() * 16;
       if (clear(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, c: greens[(R() * 3) | 0] });
     }
     const petals = ['#ff7aa8', '#ffffff', '#b07cff', '#ffa23a', '#ffd23f', '#ff5a5a'];
-    for (let k = 0; k < L * 6; k++) {
-      const x = R() * W, y = R() * H;
+    for (let k = 0; k < L * 26; k++) {
+      const x = R() * (W + 2 * X0) - X0, y = R() * H;
       if (clear(x, y, 52)) flowers.push({ x, y, c: petals[(R() * petals.length) | 0], n: 3 + ((R() * 4) | 0) });
     }
-    for (let k = 0; k < L / 6; k++) {
-      const x = R() * W, y = R() * H, rx = 30 + R() * 26;
+    for (let k = 0; k < L / 1.5; k++) {
+      const x = R() * (W + 2 * X0) - X0, y = R() * H, rx = 30 + R() * 26;
       if (clear(x, y, 70 + rx)) ponds.push({ x, y, rx, ry: rx * (.55 + R() * .2) });
     }
-    for (let k = 0; k < L * 2; k++) { const x = R() * W, y = R() * H; if (clear(x, y, 50)) rocks.push({ x, y, r: 3 + R() * 5 }); }
+    for (let k = 0; k < L * 8; k++) { const x = R() * (W + 2 * X0) - X0, y = R() * H; if (clear(x, y, 50)) rocks.push({ x, y, r: 3 + R() * 5 }); }
     return { trees, flowers, ponds, rocks };
   }, [L, H, pts]);
 
@@ -102,12 +102,24 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
   const car = roadAt(pts, carT + 1);
   const [sel, setSel] = useState(Math.min(current, L - 1));
   const box = useRef(null), svg = useRef(null);
+  const [pad, setPad] = useState(0); // extra map units shown left and right on wide screens
+  const padRef = useRef(0);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const cw = box.current.clientWidth;
+      padRef.current = Math.min(X0, Math.max(0, (cw * W / Math.min(cw, ROAD_PX) - W) / 2));
+      setPad(padRef.current);
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, []);
 
   const scrollTo = (y, smooth) => {
-    const el = box.current, s = svg.current.getBoundingClientRect().width / W;
+    const el = box.current, s = el.clientWidth / (W + 2 * padRef.current);
     el.scrollTo({ top: y * s - el.clientHeight * .5, behavior: smooth ? 'smooth' : 'auto' });
   };
-  useLayoutEffect(() => { scrollTo(roadAt(pts, carT + 1).y, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { scrollTo(roadAt(pts, carT + 1).y, false); }, [pad]); // eslint-disable-line react-hooks/exhaustive-deps -- re-centre once the width is known
   useEffect(() => {
     if (!fresh) return;
     let raf, t0;
@@ -131,7 +143,7 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
   return (
     <div className="roadmap">
       <div className="rm-scroll" ref={box}>
-        <svg ref={svg} className="rm-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="نقشه مرحله‌ها">
+        <svg ref={svg} className="rm-svg" viewBox={`${-pad} 0 ${W + 2 * pad} ${H}`} role="img" aria-label="نقشه مرحله‌ها">
           <defs>
             <linearGradient id="rm-paint" x1="0" x2="1"><stop offset="0" stopColor="#c9302a" /><stop offset=".35" stopColor="#ff5a4e" /><stop offset=".65" stopColor="#ff5a4e" /><stop offset="1" stopColor="#c9302a" /></linearGradient>
             <linearGradient id="rm-roof" x1="0" x2="1"><stop offset="0" stopColor="#d9362f" /><stop offset=".5" stopColor="#ff6b5f" /><stop offset="1" stopColor="#d9362f" /></linearGradient>

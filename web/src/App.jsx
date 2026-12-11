@@ -158,7 +158,7 @@ export default function App() {
         {screen === 'question' && <Road run={run} />}
       </header>}
 
-      <main className="shell" aria-live="polite">
+      <main className={`shell s-${screen}`} aria-live="polite">
         {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : start(m))} misses={missCount(miss)} done={Math.max(0, firstOpen() < 0 ? road.flatMap((t) => t.levels).length : firstOpen())} total={road.flatMap((t) => t.levels).length} />}
         {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
           steps={steps.slice(0, shown)} fixed={fixed} onFixed={() => setFixed(true)} />}
@@ -240,11 +240,14 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
 
   return (
     <section className="q">
-      <div className="q-top">
-        <div className="cookie" aria-hidden="true"><svg viewBox="0 0 100 100"><path d={COOKIE} /></svg><span>{fa(n)}</span></div>
-        <h2 className="q-text">{q.text}</h2>
+      <div className="q-head">
+        <div className="q-top">
+          <div className="cookie" aria-hidden="true"><svg viewBox="0 0 100 100"><path d={COOKIE} /></svg><span>{fa(n)}</span></div>
+          <h2 className="q-text">{q.text}</h2>
+        </div>
+        {q.kind === 'pick-name' && <div className="plate"><img src={img(q.sign)} alt="تابلوی این سؤال" /></div>}
       </div>
-      {q.kind === 'pick-name' && <div className="plate"><img src={img(q.sign)} alt="تابلوی این سؤال" /></div>}
+      <div className="q-body">
       <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
         {q.opts.map((o, i) => (
           <li key={i}>
@@ -269,6 +272,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed }) {
           ))}
         </section>
       )}
+      </div>
     </section>
   );
 }
