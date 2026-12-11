@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import allSigns from '../../data/signs/signs.json';
 import rules from './rules.json';
 import { ruleFor } from './signs-explain.js';
-import { EXAM, TOPICS, buildRoad, buildSet, levelSet, shuffle, stars, topicOf, usableSigns } from './questions.js';
-import { count, due, dueCount, review, streak, touchStreak } from './progress.js';
+import { EXAM, TOPICS, buildRoad, buildSet, levelSet, ruleQuestion, sceneQuestion, shuffle, signQuestion, stageSet, stars, topicOf, usableSigns } from './questions.js';
+import { SCENES } from './scenes.js';
+import { SCENE_STAGES } from './scenes.js';
+import { answeredToday, backup, count, due, dueCount, resetProgress, restore, review, streak, touchStreak } from './progress.js';
 import Scene from './Scene.jsx';
-import { Cards, Library, Licence, Ready } from './Extras.jsx';
+import { Cards, Junction, Library, Licence, Ready } from './Extras.jsx';
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
 
@@ -80,19 +82,28 @@ const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY))
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
-const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence']; // screens that are not a run of questions
-export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : `/${run.mode}`);
+const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کتابخونه تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم' };
+const MODE_TITLES = { exam: 'آزمون کامل', quick: 'آزمون سریع', mistakes: 'مرور امروز', retry: 'تمرین اشتباه‌ها', scenes: 'حق تقدم', topic: 'تمرین موضوعی' };
+const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes']; // screens that are not a run of questions
+export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : run.stage != null ? `/scenes/${run.stage + 1}` : `/${run.mode}`);
+const topicSet = (name) => shuffle([...signs.map((x) => signQuestion(x, signs)), ...rules.map(ruleQuestion), ...SCENES.map(sceneQuestion)].filter((q) => topicOf(q) === name)).slice(0, 12);
+const stageRun = (n) => ({ ...newRun('scenes', stageSet(n)), stage: n });
+const BEST_KEY = 'ghabooli.scenes'; // best stars per right-of-way stage
+const loadBest = () => { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch { return {}; } };
 const fresh = (run, view = 'home') => ({ run, view, left: EXAM.minutes * 60, done: false, fixed: false });
 // the state for an address; keeps the current run when it already matches
 function stateFor(path, cur) {
   if (cur.run && pathOf(cur.run) === path) return cur;
   const lv = path.match(/^\/level\/(\d+)$/), l = lv && LEVELS[lv[1] - 1];
   if (l) { const p = loadPart()[l.id]; return p ? { ...fresh(p.run), fixed: p.fixed } : fresh(newRun('level', levelSet(l, signs), l)); }
-  if (['/exam', '/quick', '/scenes'].includes(path)) return fresh(newRun(path.slice(1)));
+  const sg = path.match(/^\/scenes\/(\d+)$/);
+  if (sg && SCENE_STAGES[sg[1] - 1]) return fresh(stageRun(sg[1] - 1));
+  if (['/exam', '/quick'].includes(path)) return fresh(newRun(path.slice(1)));
   if (path === '/mistakes' && missCount(loadMiss())) return fresh(newRun('mistakes'));
   return fresh(null, VIEWS.includes(path.slice(1)) ? path.slice(1) : 'home');
 }
-const init = stateFor(location.pathname, saved);
+const openSign = Number(location.pathname.match(/^\/signs\/(\d+)$/)?.[1]) || null; // a shared sign link
+const init = openSign ? fresh(null, 'signs') : stateFor(location.pathname, saved);
 history.replaceState(null, '', pathOf(init.run, init.view));
 
 export default function App() {
@@ -106,6 +117,14 @@ export default function App() {
   const [driveFrom, setDriveFrom] = useState(null);
   const [part, setPart] = useState(loadPart);
   const [days, setStreak] = useState(streak);
+  const [best, setBest] = useState(loadBest);
+  const [today, setToday] = useState(answeredToday);
+  useEffect(() => {
+    const t = run ? (run.level ? `مرحله ${fa(run.level.id + 1)} جاده` : run.stage != null ? `حق تقدم، مرحله ${fa(run.stage + 1)}` : run.topic || MODE_TITLES[run.mode])
+      : VIEW_TITLES[view];
+    document.title = t ? `${t} | قبولی` : 'قبولی';
+  }, [run, view]);
+  useEffect(() => { const n = missCount(miss); (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch?.(() => {}); }, [miss]);
   // keep the open level saved however the user leaves it (close, Back, closing the tab); drop it once finished
   useEffect(() => {
     if (!run?.level) return;
@@ -124,7 +143,7 @@ export default function App() {
   // address bar follows the screen; leaving a run replaces its entry so Back doesn't restart it
   const path = pathOf(run, view), prevRun = useRef(run);
   useEffect(() => {
-    if (path !== location.pathname) history[prevRun.current && !run ? 'replaceState' : 'pushState'](null, '', path);
+    if (path !== location.pathname.replace(/^\/signs\/\d+$/, '/signs')) history[prevRun.current && !run ? 'replaceState' : 'pushState'](null, '', path);
     prevRun.current = run;
   }, [path]);
   useEffect(() => {
@@ -158,13 +177,19 @@ export default function App() {
     count(topicOf(q), i === q.answer);
     setStreak(touchStreak() && streak());
     (i === q.answer ? sound.right : sound.wrong)();
+    if (!sound.isMuted()) navigator.vibrate?.(i === q.answer ? 12 : [40, 50, 40]);
     setMiss(loadMiss());
+    setToday(answeredToday());
     setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
   };
   const next = () => {
     setFixed(false);
     if (run.i < run.qs.length - 1) return setRun((r) => ({ ...r, i: r.i + 1 }));
     setDone(true);
+    if (run.stage != null) {
+      const right = run.qs.filter((q, i) => run.answers[i] === q.answer).length, st = stars(right, run.qs.length);
+      if (st > (best[run.stage] || 0)) { const b = { ...best, [run.stage]: st }; localStorage.setItem(BEST_KEY, JSON.stringify(b)); setBest(b); }
+    }
     if (run.level) {
       const right = run.qs.filter((q, i) => run.answers[i] === q.answer).length, st = stars(right, run.qs.length);
       if (st > (prog[run.level.id] || 0)) {
@@ -180,7 +205,11 @@ export default function App() {
     if (!over && part[l.id]) { setRun(part[l.id].run); setFixed(part[l.id].fixed); setDone(false); return; }
     start('level', levelSet(l, signs), l);
   };
+  const playStage = (n) => { setRun(stageRun(n)); setDone(false); setFixed(false); };
   const leave = () => {
+    if (run?.mode === 'exam' && !done && run.answers.length && !confirm('آزمون نیمه‌کاره می‌مونه و نتیجه‌ای ثبت نمی‌شه. خارج می‌شی؟')) return;
+    if (run?.mode === 'topic') setView('ready');
+    if (run?.stage != null) setView('scenes');
     if (run?.level) { setDriveFrom(run.level.id); setView('road'); }
     setRun(null);
   };
@@ -196,6 +225,12 @@ export default function App() {
     return () => document.removeEventListener('keydown', onKey);
   });
   useEffect(() => { window.scrollTo({ top: 0 }); }, [run?.i, done]);
+  useEffect(() => {
+    if (!run || !done) return;
+    const onKey = (e) => e.key === 'Enter' && e.target === document.body && document.querySelector('.result .actions-col md-filled-button')?.click();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [run, done]);
 
   const screen = !run ? view : done ? 'result' : 'question';
   const passed = firstOpen() < 0 ? LEVELS.length : firstOpen();
@@ -215,9 +250,10 @@ export default function App() {
               <span className="count">سؤال {fa(run.i + 1)} از {fa(run.qs.length)}</span>
               {run.i > 0 && run.mode !== 'mistakes' && (
                 <md-icon-button className="restart" aria-label="شروع دوباره از سؤال اول" title="شروع دوباره"
-                  onClick={() => confirm('این دور از اول شروع بشه؟ جواب‌های این دور پاک می‌شه.') && (run.level ? playLevel(run.level, true) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
+                  onClick={() => confirm('این دور از اول شروع بشه؟ جواب‌های این دور پاک می‌شه.') && (run.level ? playLevel(run.level, true) : run.stage != null ? playStage(run.stage) : run.mode === 'topic' ? start('topic', topicSet(run.topic)) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
               )}
-              {run.timed && <span className={`clock ${left <= 60 ? 'low' : ''}`} aria-label="زمان باقی‌مانده">{fa(Math.floor(left / 60))}:{fa(String(left % 60).padStart(2, '0'))}</span>}
+              {run.timed && <span className={`clock ${left <= 60 ? 'low' : ''}`} aria-label="زمان باقی‌مانده" role="timer">{fa(Math.floor(left / 60))}:{fa(String(left % 60).padStart(2, '0'))}</span>}
+              {run.timed && <span className="sr" aria-live="assertive">{left <= 60 && left > 55 ? 'فقط یک دقیقه مونده' : ''}</span>}
             </>
           ) : <h1 className="brand">قبولی</h1>}
         </div>
@@ -225,17 +261,22 @@ export default function App() {
       </header>}
 
       <main className={`shell s-${screen}`} aria-live="polite">
-        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : ['cards', 'signs', 'ready', 'licence'].includes(m) ? setView(m) : start(m))}
-          misses={missCount(miss)} done={passed} total={LEVELS.length} days={days} />}
+        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : ['cards', 'signs', 'ready', 'licence', 'scenes'].includes(m) ? setView(m) : start(m))}
+          misses={missCount(miss)} done={passed} total={LEVELS.length} days={days} today={today}
+          stagesDone={Object.values(best).filter((b) => b > 0).length} />}
         {screen === 'cards' && <Cards signs={signs} img={img} explain={ruleFor} onBack={home} onReview={(sign, wrong) => { review({ kind: 'pick-name', id: sign.code }, wrong); count(topicOf({ kind: 'pick-name', sign }), !wrong); setStreak(touchStreak() && streak()); }} />}
-        {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} />}
-        {screen === 'ready' && <Ready topics={TOPICS} onBack={home} onStart={(m) => (m === 'road' ? setView('road') : start(m))} />}
+        {screen === 'scenes' && <Junction stages={SCENE_STAGES} best={best} signUrl={byCode} onPlay={playStage} onBack={home} />}
+        {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} first={openSign} />}
+        {screen === 'ready' && <Ready topics={TOPICS} onBack={home} onStart={(m) => (m === 'road' ? setView('road') : start(m))}
+          onTopic={(name) => { start('topic', topicSet(name)); setRun((r) => ({ ...r, topic: name })); }}
+          onReset={() => { resetProgress(); location.assign('/'); }} />}
         {screen === 'licence' && <Licence left={LEVELS.length - passed} onBack={home} onRoad={() => setView('road')} />}
         {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
           steps={steps} fixed={fixed} onFixed={() => setFixed(true)}
           nextBtn={learned && <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>} />}
-        {screen === 'result' && <Result run={run} onHome={leave} onRetry={(wrong) => start('retry', shuffle(wrong))}
-          onAgain={() => playLevel(run.level)} />}
+        {screen === 'result' && <Result run={run} used={EXAM.minutes * 60 - Math.max(left, 0)} onHome={leave} onRetry={(wrong) => start('retry', shuffle(wrong))}
+          onAgain={() => (run.level ? playLevel(run.level) : playStage(run.stage))}
+          onNext={run.stage != null && run.stage < SCENE_STAGES.length - 1 ? () => playStage(run.stage + 1) : null} />}
       </main>
 
       {screen === 'question' && learned && (
@@ -259,28 +300,34 @@ function Road({ run, now = true }) {
   );
 }
 
+// the logo: a car wheel rolls in, its spokes drop away and a tick is drawn in their place
 function Wheel() {
   return (
-    <svg className="wheel" viewBox="0 0 200 200" aria-hidden="true">
-      <circle className="rim" cx="100" cy="100" r="82" />
-      <circle className="grip" cx="100" cy="100" r="82" />
-      <path className="spoke" d="M20 92 Q100 74 180 92 L180 114 Q100 100 20 114Z" />
-      <path className="spoke" d="M86 110 L114 110 L122 182 L78 182Z" />
-      <circle className="hub" cx="100" cy="104" r="30" />
-      <circle className="badge" cx="100" cy="104" r="11" />
+    <svg className="wheel logo" viewBox="-180 -180 360 360" aria-hidden="true">
+      <g className="lg-spin">
+        <circle r="170" className="lg-tyre" />
+        <circle r="142" className="lg-tread" />
+        <circle r="112" className="lg-rim" />
+        <g className="lg-spokes">
+          {[0, 72, 144, 216, 288].map((a) => <path key={a} d="M-11 -24 L-17 -104 L17 -104 L11 -24Z" transform={`rotate(${a})`} />)}
+          <circle r="32" />
+        </g>
+      </g>
+      <path className="lg-tick" d="M-52 2 L-14 40 L56 -32" pathLength="1" />
     </svg>
   );
 }
 
-function Home({ onStart, misses, done, total, days }) {
+function Home({ onStart, misses, done, total, days, today, stagesDone }) {
   const [muted, setMuted] = useState(sound.isMuted);
+  const online = useOnline();
   const install = useInstall();
   const modes = [
     { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} مرحله از ${fa(total)} رد شده، ادامه بده` : `${fa(total)} مرحله، از آسون به سخت`, primary: true, wide: true },
     { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال منتظر مرورن` : 'امروز چیزی برای مرور نیست', off: !misses },
     { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال، حدود ۵ دقیقه` },
     { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
-    { mode: 'scenes', code: 1013, title: 'حق تقدم در تقاطع', sub: 'سؤال‌های تصویری' },
+    { mode: 'scenes', code: 1013, title: 'حق تقدم', sub: stagesDone ? `${fa(stagesDone)} از ${fa(SCENE_STAGES.length)} مرحله رد شده` : `${fa(SCENE_STAGES.length)} مرحله تصویری` },
     { mode: 'cards', code: 3510, title: 'فلش‌کارت تابلوها', sub: 'ببین، حدس بزن، برگردون' },
     { mode: 'signs', code: 4310, title: 'کتابخونه تابلوها', sub: 'همه تابلوها با توضیح' },
     { mode: 'ready', code: 4810, title: 'چقدر آماده‌ای؟', sub: 'آمادگیت در هر موضوع' },
@@ -296,8 +343,10 @@ function Home({ onStart, misses, done, total, days }) {
           <span className={`streak ${days.today ? 'on' : ''}`} title={`بهترین: ${fa(days.best)} روز`}>
             <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم` : 'امروز شروع کن'}
           </span>
+          {today > 0 && <span className="streak today">امروز {fa(today)} سؤال</span>}
+          {!online && <span className="streak off">بدون اینترنت</span>}
           <md-icon-button aria-label={muted ? 'روشن کردن صدا' : 'قطع صدا'} onClick={() => setMuted(sound.toggleMute())}><Svg d={muted ? Icon.mute : Icon.volume} /></md-icon-button>
-          {install && <md-filled-tonal-button className="install" onClick={install}>نصب روی گوشی</md-filled-tonal-button>}
+          {install && <md-filled-tonal-button className="install" onClick={install}>{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</md-filled-tonal-button>}
         </div>
       </div>
       <div className="modes">
@@ -309,7 +358,53 @@ function Home({ onStart, misses, done, total, days }) {
           </button>
         ))}
       </div>
+      <Settings />
     </section>
+  );
+}
+
+const useOnline = () => {
+  const [on, setOn] = useState(navigator.onLine);
+  useEffect(() => {
+    const f = () => setOn(navigator.onLine);
+    addEventListener('online', f); addEventListener('offline', f);
+    return () => { removeEventListener('online', f); removeEventListener('offline', f); };
+  }, []);
+  return on;
+};
+
+// bigger text, backup to a file and back, and the honest small print
+const TEXT_KEY = 'ghabooli.text';
+document.documentElement.classList.toggle('big', localStorage.getItem(TEXT_KEY) === '1');
+function Settings() {
+  const [big, setBig] = useState(() => localStorage.getItem(TEXT_KEY) === '1');
+  const [msg, setMsg] = useState('');
+  const file = useRef(null);
+  const toggleBig = () => { const b = !big; setBig(b); localStorage.setItem(TEXT_KEY, b ? '1' : '0'); document.documentElement.classList.toggle('big', b); };
+  const save = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup())], { type: 'application/json' }));
+    a.download = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+    setMsg('فایل پشتیبان ذخیره شد. روی گوشی یا کامپیوتر دیگه با «برگردوندن» بازش کن.');
+  };
+  const load = async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { restore(JSON.parse(await f.text())); location.assign('/'); }
+    catch { setMsg('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که با «ذخیره پیشرفت» ساختی.'); }
+  };
+  return (
+    <footer className="settings">
+      <div className="set-row">
+        <button onClick={toggleBig} aria-pressed={big}>{big ? 'متن معمولی' : 'متن بزرگ‌تر'}</button>
+        <button onClick={save}>ذخیره پیشرفت</button>
+        <button onClick={() => file.current.click()}>برگردوندن پیشرفت</button>
+        <input ref={file} type="file" accept="application/json,.json" hidden onChange={load} />
+      </div>
+      {msg && <p className="set-msg" role="status">{msg}</p>}
+      <p className="fine">قبولی یک اپ آموزشی مستقله و ربطی به پلیس راهور نداره. سؤال‌ها از متن آیین‌نامه راهنمایی و رانندگی و تابلوهای استاندارد ملی ۱۴۸۱۵-۱ ساخته شدن، نه از بانک سؤال رسمی.</p>
+    </footer>
   );
 }
 
@@ -407,7 +502,8 @@ function Step({ st, q, picked, fixed, onFixed, label }) {
   if (st.t === 'tip') return (
     <>
       {st.x && <div className="takeaway"><Svg d={Icon.bulb} />{st.x}</div>}
-      <p className="src">{st.src}</p>
+      <p className="src">{st.src}
+        <a href={`https://github.com/s7net/Ghabooli/issues/new?title=${encodeURIComponent(`اشکال در سؤال: ${q.text.slice(0, 80)}`)}`} target="_blank" rel="noopener">گزارش اشکال</a></p>
     </>
   );
   return <Retry q={q} fixed={fixed} onFixed={onFixed} label={label} />;
@@ -437,37 +533,60 @@ function Retry({ q, fixed, onFixed, label }) {
   );
 }
 
-function Result({ run, onHome, onRetry, onAgain }) {
+function Result({ run, used, onHome, onRetry, onAgain, onNext }) {
   const wrong = run.qs.filter((q, i) => run.answers[i] !== q.answer);
   const right = run.qs.length - wrong.length;
-  const st = run.level ? stars(right, run.qs.length) : null;
+  const st = run.level || run.stage != null ? stars(right, run.qs.length) : null;
+  const back = run.level ? 'بازگشت به جاده' : 'بازگشت به مرحله‌ها';
+  const [shared, setShared] = useState('');
+  const share = async () => {
+    const text = `${fa(right)} از ${fa(run.qs.length)} سؤال آیین‌نامه رو درست زدم.`;
+    try {
+      if (navigator.share) await navigator.share({ title: 'قبولی', text, url: location.origin });
+      else { await navigator.clipboard.writeText(`${text} ${location.origin}`); setShared('کپی شد'); }
+    } catch { /* closed the share sheet */ }
+  };
+  const byTopic = run.qs.length >= 10 ? Object.entries(wrong.reduce((a, q) => ({ ...a, [topicOf(q)]: (a[topicOf(q)] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
+  const out = run.timed && used >= EXAM.minutes * 60;
   return (
     <section className="result">
+      {st === 3 && <div className="burst" aria-hidden="true">{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${k * 360 / 14}deg`, '--d': `${(k % 3) * 60}ms` }} />)}</div>}
       {st != null && <p className="big-stars" aria-label={`${fa(st)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < st ? 'on' : ''} style={{ animationDelay: `${k * .18}s` }}>★</i>)}</p>}
       <h2>{wrong.length ? `${fa(right)} از ${fa(run.qs.length)} درست` : 'همه رو درست زدی'}</h2>
+      {out && <p className="verdict-line bad">وقت تموم شد. سؤال‌هایی که جواب ندادی غلط حساب شدن.</p>}
+      {run.timed && !out && <p className="time-used">در {fa(Math.floor(used / 60))} دقیقه و {fa(used % 60)} ثانیه</p>}
       {run.mode === 'exam' && <p className={`verdict-line ${right >= EXAM.pass ? 'ok' : 'bad'}`}>{right >= EXAM.pass ? 'اگه آزمون واقعی بود، قبول شده بودی.' : `برای قبولی حداقل ${fa(EXAM.pass)} جواب درست لازمه. ${fa(EXAM.pass - right)} تای دیگه مونده.`}</p>}
       <p className="lead">{st === 0 ? 'برای رد شدن از این مرحله باید بیشتر سؤال‌ها رو درست بزنی. توضیح‌ها رو یه بار دیگه ببین و دوباره امتحان کن.'
-        : st ? 'مرحله رد شد. ماشینت توی جاده یه قدم جلو رفت.'
+        : st ? (run.level ? 'مرحله رد شد. ماشینت توی جاده یه قدم جلو رفت.' : 'این مرحله‌ی حق تقدم رو رد کردی.')
         : wrong.length ? `${fa(wrong.length)} سؤال مونده که باید یه بار دیگه ببینی.` : 'حالا یه دور آزمون کامل بزن.'}</p>
       <Road run={run} now={false} />
       <div className="actions-col">
         {st != null ? (
           <>
-            <md-filled-button onClick={st ? onHome : onAgain}>{st ? 'برو مرحله بعد' : 'دوباره این مرحله'}</md-filled-button>
-            <md-filled-tonal-button onClick={st ? onAgain : onHome}>{st ? 'دوباره این مرحله' : 'بازگشت به جاده'}</md-filled-tonal-button>
+            <md-filled-button onClick={st ? (onNext || onHome) : onAgain}>{st ? (run.level || onNext ? 'برو مرحله بعد' : back) : 'دوباره این مرحله'}</md-filled-button>
+            <md-filled-tonal-button onClick={st ? onAgain : onHome}>{st ? 'دوباره این مرحله' : back}</md-filled-tonal-button>
+            {st > 0 && wrong.length > 0 && <md-outlined-button onClick={() => onRetry(wrong)}>تمرین {fa(wrong.length)} اشتباه</md-outlined-button>}
           </>
         ) : (
           <>
             {wrong.length > 0 && <md-filled-button onClick={() => onRetry(wrong)}>تمرین دوباره اشتباه‌ها</md-filled-button>}
-            <md-filled-tonal-button onClick={onHome}>بازگشت به صفحه اول</md-filled-tonal-button>
+            <md-filled-tonal-button onClick={onHome}>{run.mode === 'topic' ? 'بازگشت به آمادگی' : 'بازگشت به صفحه اول'}</md-filled-tonal-button>
           </>
         )}
+        {right > 0 && <md-outlined-button onClick={share}>{shared || 'فرستادن نتیجه برای دوستات'}</md-outlined-button>}
       </div>
+      {byTopic.length > 0 && (
+        <div className="by-topic">
+          <h3>اشتباه‌ها بیشتر توی این موضوع‌ها بود</h3>
+          <ul>{byTopic.slice(0, 4).map(([t, n]) => <li key={t}><span>{t}</span><b>{fa(n)}</b></li>)}</ul>
+        </div>
+      )}
       {wrong.length > 0 && (
         <ul className="review">
           {wrong.map((q, i) => (
             <li key={i}>
               {q.sign && <span className="tile"><img src={img(q.sign)} alt="" /></span>}
+              {q.kind === 'scene' && <span className="tile scene-tile"><Scene scene={q.scene} signUrl={byCode} decorative /></span>}
               <div>{q.text}<small>{q.sign ? q.sign.name_fa : q.opts[q.answer]}</small></div>
             </li>
           ))}

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from './questions.js';
 import { FULL, due, readiness } from './progress.js';
+import Scene from './Scene.jsx';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
 const BACK = 'M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6Z'; // points right: "back" in RTL
@@ -27,7 +28,7 @@ function deckOf(signs) {
 export function Cards({ signs, img, explain, onBack, onReview }) {
   const [deck, setDeck] = useState(() => deckOf(signs));
   const [i, setI] = useState(0), [flip, setFlip] = useState(false), [known, setKnown] = useState(0);
-  const s = deck[i];
+  const s = deck[i], swipe = useRef(null);
   const mark = (ok) => { onReview(s, !ok); if (ok) setKnown((k) => k + 1); setFlip(false); setI(i + 1); };
   useEffect(() => {
     const onKey = (e) => {
@@ -54,7 +55,9 @@ export function Cards({ signs, img, explain, onBack, onReview }) {
   return (
     <section className="x-page">
       <Top title="فلش‌کارت تابلوها" onBack={onBack}><span className="x-count">{fa(i + 1)} از {fa(deck.length)}</span></Top>
-      <button className={`flash ${flip ? 'flipped' : ''}`} onClick={() => setFlip(true)} aria-label={flip ? s.name_fa : 'برگردوندن کارت'}>
+      <button className={`flash ${flip ? 'flipped' : ''}`} onClick={() => setFlip(true)}
+        onPointerDown={(e) => { swipe.current = e.clientX; }}
+        onPointerUp={(e) => { const dx = e.clientX - (swipe.current ?? e.clientX); if (flip && Math.abs(dx) > 70) mark(dx < 0); }} aria-label={flip ? s.name_fa : 'برگردوندن کارت'}>
         <div className="face front"><img src={img(s)} alt="" /><span>این تابلو یعنی چی؟ اول حدس بزن، بعد بزن روش.</span></div>
         <div className="face back"><img src={img(s)} alt="" /><b>{s.name_fa}</b><p>{firstSentence(explain(s))}</p></div>
       </button>
@@ -63,7 +66,7 @@ export function Cards({ signs, img, explain, onBack, onReview }) {
           <md-filled-tonal-button onClick={() => mark(false)}>بلد نبودم</md-filled-tonal-button>
           <md-filled-button onClick={() => mark(true)}>بلد بودم</md-filled-button>
         </div>
-      ) : <p className="x-hint">صادق باش: «بلد نبودم» یعنی فردا دوباره می‌بینیش.</p>}
+      ) : <p className="x-hint">صادق باش: «بلد نبودم» یعنی فردا دوباره می‌بینیش. روی گوشی می‌تونی کارت برگشته رو به چپ (بلد بودم) یا راست بکشی.</p>}
     </section>
   );
 }
@@ -71,8 +74,10 @@ export function Cards({ signs, img, explain, onBack, onReview }) {
 // ---------- library: every sign, searchable, with its explanation ----------
 const norm = (t) => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/‌/g, ' ').trim();
 const CATS = ['همه', 'انتظامی', 'اخطاری', 'اخباری'];
-export function Library({ signs, img, explain, onBack }) {
-  const [q, setQ] = useState(''), [cat, setCat] = useState('همه'), [open, setOpen] = useState(null);
+export function Library({ signs, img, explain, onBack, first }) {
+  const [q, setQ] = useState(''), [cat, setCat] = useState('همه'), [open, setOpen] = useState(() => signs.find((s) => s.code === first) || null);
+  // runs before App's own address update on the first render, so only touch an address that is already ours
+  useEffect(() => { if (location.pathname.startsWith('/signs')) history.replaceState(null, '', open ? `/signs/${open.code}` : '/signs'); }, [open]);
   const list = useMemo(() => {
     const n = norm(q);
     return signs.filter((s) => (cat === 'همه' || s.category === cat) && (!n || norm(s.name_fa).includes(n) || String(s.code).includes(n)));
@@ -116,7 +121,7 @@ export function Library({ signs, img, explain, onBack }) {
 }
 
 // ---------- readiness: accuracy by topic ----------
-export function Ready({ topics, onBack, onStart }) {
+export function Ready({ topics, onBack, onStart, onTopic, onReset }) {
   const { score, rows } = readiness(topics);
   const pct = Math.round(score * 100);
   const msg = pct >= 85 ? 'آماده آزمون واقعی هستی.' : pct >= 60 ? 'داری خوب پیش می‌ری. موضوع‌های قرمز رو بیشتر تمرین کن.' : 'هنوز راه داری. از مسیر گواهی‌نامه ادامه بده.';
@@ -133,17 +138,21 @@ export function Ready({ topics, onBack, onStart }) {
           const p = Math.round(r.acc * 100);
           return (
             <li key={r.name} className={!r.total ? 'none' : p >= 85 ? 'good' : p >= 60 ? 'mid' : 'low'}>
-              <div><b>{r.name}</b><span>{r.total ? `${fa(r.right)} از ${fa(r.total)} درست` : 'هنوز تمرین نکردی'}</span></div>
-              <div className="bar-track"><i style={{ width: `${r.total ? p : 0}%` }} /></div>
+              <button onClick={() => onTopic(r.name)} aria-label={`تمرین ${r.name}`}>
+                <div><b>{r.name}</b><span>{r.total ? `${fa(r.right)} از ${fa(r.total)} درست` : 'هنوز تمرین نکردی'}</span></div>
+                <div className="bar-track"><i style={{ width: `${r.total ? p : 0}%` }} /></div>
+                <small>تمرین</small>
+              </button>
             </li>
           );
         })}
       </ul>
-      <p className="x-hint">هر موضوع بعد از {fa(FULL)} جواب کامل حساب می‌شه. موضوع‌هایی که تمرین نکردی، درصد کل رو پایین میارن.</p>
+      <p className="x-hint">روی هر موضوع بزن تا ۱۲ سؤال فقط از همون تمرین کنی. هر موضوع بعد از {fa(FULL)} جواب کامل حساب می‌شه. موضوع‌هایی که تمرین نکردی، درصد کل رو پایین میارن.</p>
       <div className="x-row">
         <md-filled-tonal-button onClick={() => onStart('quick')}>آزمون سریع</md-filled-tonal-button>
         <md-filled-button onClick={() => onStart('exam')}>آزمون کامل</md-filled-button>
       </div>
+      <button className="x-danger" onClick={() => confirm('همه‌ی پیشرفتت پاک بشه؟ ستاره‌ها، مرور امروز و آمار موضوع‌ها از بین می‌رن و برنمی‌گردن.') && onReset()}>پاک کردن همه‌ی پیشرفت</button>
     </section>
   );
 }
@@ -210,6 +219,34 @@ export function Licence({ left, onBack, onRoad }) {
           <div className="x-row"><md-filled-button onClick={save}>ذخیره یا اشتراک‌گذاری عکس</md-filled-button></div>
         </>
       )}
+    </section>
+  );
+}
+
+// ---------- right-of-way stages: four short rounds of drawn junctions ----------
+export function Junction({ stages, best, signUrl, onPlay, onBack }) {
+  return (
+    <section className="x-page">
+      <Top title="حق تقدم" onBack={onBack} />
+      <p className="x-lead">هر مرحله چند موقعیت کوتاهه. از اول شروع کن تا قانون‌ها روی هم سوار بشن.</p>
+      <ol className="stages">
+        {stages.map((st, n) => {
+          const b = best[n] || 0, next = n === stages.findIndex((_, k) => !best[k]);
+          return (
+            <li key={st.name}>
+              <button className="stage" onClick={() => onPlay(n)}>
+                <span className="stage-pic"><Scene scene={st.scenes[0]} label="" signUrl={signUrl} decorative /></span>
+                <span className="stage-text">
+                  <small>مرحله {fa(n + 1)}{next && <em className="next-tag">بعدی</em>}</small>
+                  <strong>{st.name}</strong>
+                  <span>{fa(st.scenes.length)} موقعیت</span>
+                </span>
+                <span className="stage-stars" aria-label={`${fa(b)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < b ? 'on' : ''}>★</i>)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

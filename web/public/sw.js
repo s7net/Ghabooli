@@ -1,6 +1,6 @@
 // Offline support: pages fall back to the cached app shell; files are served from cache, then refreshed.
-const CACHE = 'ghabooli-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png'];
+const CACHE = 'ghabooli-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/favicon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

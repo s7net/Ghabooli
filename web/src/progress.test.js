@@ -3,8 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+// like the browser's Storage: keys are own enumerable properties, methods are not
 const store = {};
-globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+Object.defineProperties(store, {
+  getItem: { value: (k) => (Object.hasOwn(store, k) ? store[k] : null) },
+  setItem: { value: (k, v) => { store[k] = String(v); } },
+  removeItem: { value: (k) => { delete store[k]; } },
+  clear: { value: () => Object.keys(store).forEach((k) => delete store[k]) },
+});
+globalThis.localStorage = store;
 const { review, due, dueCount, touchStreak, streak, count, readiness, GAPS } = await import('./progress.js');
 const { buildSet, usableSigns, topicOf, TOPICS, QUICK, EXAM } = await import('./questions.js');
 const { SCENES } = await import('./scenes.js');
@@ -57,4 +64,21 @@ test('every question maps to a known topic; quick and scene sets are well formed
 test('scenes due for review come back in the review set', () => {
   review({ kind: 'scene', id: SCENES[0].id }, true);
   assert.ok(buildSet('mistakes', signs, rules, due()).some((q) => q.kind === 'scene'));
+});
+
+test('backup round-trips and restore rejects foreign keys', async () => {
+  const { backup, restore, resetProgress, answeredToday, count } = await import('./progress.js');
+  localStorage.clear();
+  count('سبقت', true); count('سبقت', false);
+  assert.equal(answeredToday(), 2);
+  localStorage.setItem('ghabooli.mute', '1');
+  const b = backup();
+  resetProgress();
+  assert.equal(answeredToday(), 0);
+  assert.equal(localStorage.getItem('ghabooli.mute'), '1'); // settings survive a reset
+  assert.throws(() => restore({ app: 'other', data: {} }));
+  assert.throws(() => restore({ app: 'ghabooli', data: { evil: '1', 'ghabooli.x': '{bad' } }));
+  restore({ ...b, data: { ...b.data, evil: '"x"' } });
+  assert.equal(answeredToday(), 2);
+  assert.equal(localStorage.getItem('evil'), null);
 });

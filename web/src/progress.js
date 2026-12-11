@@ -68,6 +68,7 @@ export function count(topic, right) {
   const [r, t] = s[topic] || [0, 0];
   s[topic] = [r + (right ? 1 : 0), t + 1];
   write(STATS_KEY, s);
+  write(TODAY_KEY, { d: dayKey(), n: answeredToday() + 1 });
 }
 export const stats = () => read(STATS_KEY, {});
 // readiness: accuracy per topic, scaled down until the topic has FULL answers; untouched topics count as 0
@@ -76,3 +77,23 @@ export function readiness(topics, s = stats()) {
   const score = rows.reduce((a, x) => a + x.acc * x.weight, 0) / (rows.length || 1);
   return { score, rows };
 }
+
+// ---- answers given today ----
+const TODAY_KEY = 'ghabooli.today';
+export function answeredToday(now = Date.now()) { const t = read(TODAY_KEY, {}); return t.d === dayKey(now) ? t.n : 0; }
+
+// ---- backup, restore, reset: everything the app keeps is under the "ghabooli." prefix ----
+const PREFIX = 'ghabooli.';
+const KEEP = ['ghabooli.mute', 'ghabooli.name', 'ghabooli.text']; // settings, not progress
+const ours = () => Object.keys(localStorage).filter((k) => k.startsWith(PREFIX));
+export const backup = () => ({ app: 'ghabooli', v: 1, data: Object.fromEntries(ours().map((k) => [k, localStorage.getItem(k)])) });
+// a restore file comes from outside: take only our keys, and only values that are valid JSON or plain flags
+export function restore(file) {
+  if (file?.app !== 'ghabooli' || typeof file.data !== 'object' || !file.data) throw new Error('not a backup');
+  const ok = Object.entries(file.data).filter(([k, v]) => k.startsWith(PREFIX) && typeof v === 'string' && v.length < 1e6 && (() => { try { JSON.parse(v); return true; } catch { return false; } })());
+  if (!ok.length) throw new Error('empty backup');
+  ours().forEach((k) => localStorage.removeItem(k));
+  ok.forEach(([k, v]) => localStorage.setItem(k, v));
+  return ok.length;
+}
+export const resetProgress = () => ours().filter((k) => !KEEP.includes(k)).forEach((k) => localStorage.removeItem(k));

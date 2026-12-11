@@ -1,5 +1,5 @@
 import { family } from './signs-explain.js';
-import { SCENES, SCENE_TOPIC } from './scenes.js';
+import { SCENES, SCENE_STAGES, SCENE_TOPIC } from './scenes.js';
 
 // 30 questions in 20 minutes, pass with at least 26 right (as reported for the 1405 exam; no official sheet found)
 export const EXAM = { count: 30, minutes: 20, pass: 26, signShare: 20 };
@@ -41,8 +41,9 @@ export function ruleQuestion(q) {
 
 export function sceneQuestion(sc) {
   const order = shuffle([0, 1, 2, 3]);
-  return { kind: 'scene', id: sc.id, scene: sc, text: sc.text, opts: order.map((i) => sc.opts[i]), answer: order.indexOf(sc.answer), why: sc.why };
+  return { kind: 'scene', id: sc.id, scene: sc, text: sc.text, opts: order.map((i) => sc.opts[i]), answer: order.indexOf(sc.answer), why: sc.why, ref: sc.ref };
 }
+export const stageSet = (n) => shuffle(SCENE_STAGES[n].scenes).map(sceneQuestion);
 
 // miss = { signs: [code], rules: [question text], scenes: [id] }: what is due for review
 export function buildSet(mode, signs, rules, miss = { signs: [], rules: [], scenes: [] }) {
