@@ -31,6 +31,7 @@ const COOKIE = (() => {
 })();
 
 const Icon = {
+  download: 'M12 16 7 11l1.4-1.45 2.6 2.6V4h2v8.15l2.6-2.6L17 11Zm-6 4q-.82 0-1.41-.59Q4 18.83 4 18v-3h2v3h12v-3h2v3q0 .83-.59 1.41Q18.83 20 18 20Z',
   close: 'M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z',
   check: 'M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z',
   flame: 'M12 23q-3.35 0-5.675-2.325Q4 18.35 4 15q0-3.2 2.125-6.075T12 3q.35 2.75 1.888 4.613Q15.425 9.475 17 11q1.4 1.35 2.2 3.025Q20 15.7 20 17.5q0 2.3-2.325 3.9Q15.35 23 12 23Zm0-2q1.45 0 2.475-.95Q15.5 19.1 15.5 17.75q0-1.2-.75-2.3T12 12.6q-2 1.75-2.75 2.85-.75 1.1-.75 2.3 0 1.35 1.025 2.3Q10.55 21 12 21Z',
@@ -396,7 +397,7 @@ function Home({ onStart, misses, done, total, days, today, stagesDone }) {
           <span className={`streak today ${today >= goal() ? 'met' : ''}`} style={{ '--g': Math.min(today / goal(), 1) }}>امروز {fa(today)} از {fa(goal())} سؤال</span>
           {!online && <span className="streak off">بدون اینترنت</span>}
           <md-icon-button aria-label={muted ? 'روشن کردن صدا' : 'قطع صدا'} onClick={() => setMuted(sound.toggleMute())}><Svg d={muted ? Icon.mute : Icon.volume} /></md-icon-button>
-          {install && <md-filled-tonal-button className="install" onClick={install}>{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</md-filled-tonal-button>}
+          {install && <button className="streak install" onClick={install}><Svg d={Icon.download} />{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</button>}
         </div>
       </div>
       <div className="modes">

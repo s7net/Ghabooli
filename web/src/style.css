@@ -396,6 +396,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .hero .name, .hero .slogan { align-self: center; }
   .hero .name { font-size: 3.2rem; }
   .hero .slogan { font-size: 1.25rem; }
+  .hero-tools { justify-content: center; }
   .home .modes { margin: 0; align-content: center; gap: 14px; }
   .mode { padding: 22px; border-radius: 32px; }
   .mode.primary { padding: 28px 22px; }
@@ -431,7 +432,10 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .streak { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 12px; border-radius: 999px; background: #ffffff70; font-weight: 800; font-size: .92rem; }
 .streak svg { fill: #9b8f70; }
 .streak.on svg { fill: #e2483d; }
-.hero-tools .install { margin-inline-start: auto; }
+.streak.install svg { fill: currentColor; }
+.hero-tools .install { border: 0; font: inherit; font-weight: 800; font-size: .92rem; color: inherit; cursor: pointer; }
+.hero-tools .install:hover { background: #ffffffb0; }
+.hero-tools .install:focus-visible { outline: 3px solid #23262c; outline-offset: 2px; }
 
 .verdict-line { font-weight: 800; padding: 10px 16px; border-radius: 16px; display: inline-block; }
 .verdict-line.ok { background: var(--success-container); color: var(--on-success-container); }
