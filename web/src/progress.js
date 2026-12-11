@@ -1,0 +1,78 @@
+// Learner progress kept in the browser: spaced review, daily streak, per-topic accuracy.
+const DAY = 864e5;
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const dayKey = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA'); // local YYYY-MM-DD
+const startOfDay = (t = Date.now()) => new Date(new Date(t).toDateString()).getTime();
+
+// ---- spaced review (Leitner boxes): a miss is due today, each right answer pushes it further out ----
+const SRS_KEY = 'ghabooli.srs';
+export const GAPS = [0, 1, 3, 7, 14]; // days until the next review, by box
+const keyOf = (q) => `${q.kind === 'rule' ? 'r' : q.kind === 'scene' ? 'c' : 's'}:${q.id}`;
+
+function loadSrs() {
+  let s = read(SRS_KEY, null);
+  if (!s) { // one-time move of the old plain mistakes list
+    const m = read('ghabooli.mistakes', { signs: [], rules: [] }), now = Date.now();
+    s = Object.fromEntries([...(m.signs || []).map((c) => `s:${c}`), ...(m.rules || []).map((r) => `r:${r}`)].map((k) => [k, { box: 0, due: now }]));
+    write(SRS_KEY, s);
+  }
+  return s;
+}
+
+export function review(q, wrong, now = Date.now()) {
+  const s = loadSrs(), k = keyOf(q);
+  if (wrong) s[k] = { box: 0, due: now };
+  else if (s[k]) {
+    const box = s[k].box + 1;
+    if (box >= GAPS.length) delete s[k]; else s[k] = { box, due: startOfDay(now) + GAPS[box] * DAY };
+  }
+  write(SRS_KEY, s);
+}
+
+// what is due now, in the { signs, rules, scenes } shape buildSet takes
+export function due(now = Date.now()) {
+  const out = { signs: [], rules: [], scenes: [] };
+  for (const [k, v] of Object.entries(loadSrs())) {
+    if (v.due > now) continue;
+    const [t, ...rest] = k.split(':'), id = rest.join(':');
+    if (t === 's') out.signs.push(Number(id)); else if (t === 'r') out.rules.push(id); else out.scenes.push(id);
+  }
+  return out;
+}
+export const dueCount = (d = due()) => d.signs.length + d.rules.length + d.scenes.length;
+export const reviewSize = () => Object.keys(loadSrs()).length;
+
+// ---- daily streak ----
+const STREAK_KEY = 'ghabooli.streak';
+export function touchStreak(now = Date.now()) {
+  const s = read(STREAK_KEY, { last: null, n: 0, best: 0 }), today = dayKey(now), yesterday = dayKey(now - DAY);
+  if (s.last === today) return s;
+  s.n = s.last === yesterday ? s.n + 1 : 1;
+  s.best = Math.max(s.best, s.n);
+  s.last = today;
+  write(STREAK_KEY, s);
+  return s;
+}
+export function streak(now = Date.now()) {
+  const s = read(STREAK_KEY, { last: null, n: 0, best: 0 });
+  const alive = s.last === dayKey(now) || s.last === dayKey(now - DAY); // still alive until a full day is skipped
+  return { n: alive ? s.n : 0, today: s.last === dayKey(now), best: s.best };
+}
+
+// ---- per-topic accuracy, for "how ready am I" ----
+const STATS_KEY = 'ghabooli.stats';
+export const FULL = 10; // answers in a topic before it counts fully
+export function count(topic, right) {
+  const s = read(STATS_KEY, {});
+  const [r, t] = s[topic] || [0, 0];
+  s[topic] = [r + (right ? 1 : 0), t + 1];
+  write(STATS_KEY, s);
+}
+export const stats = () => read(STATS_KEY, {});
+// readiness: accuracy per topic, scaled down until the topic has FULL answers; untouched topics count as 0
+export function readiness(topics, s = stats()) {
+  const rows = topics.map((name) => { const [r, t] = s[name] || [0, 0]; return { name, right: r, total: t, acc: t ? r / t : 0, weight: Math.min(t, FULL) / FULL }; });
+  const score = rows.reduce((a, x) => a + x.acc * x.weight, 0) / (rows.length || 1);
+  return { score, rows };
+}

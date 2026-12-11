@@ -1,6 +1,9 @@
 import { family } from './signs-explain.js';
+import { SCENES, SCENE_TOPIC } from './scenes.js';
 
-export const EXAM = { count: 30, minutes: 30, signShare: 20 }; // matches the 30-question / 30-minute sheet
+// 30 questions in 20 minutes, pass with at least 26 right (as reported for the 1405 exam; no official sheet found)
+export const EXAM = { count: 30, minutes: 20, pass: 26, signShare: 20 };
+export const QUICK = 10;
 
 export const shuffle = (a) => {
   a = a.slice();
@@ -36,12 +39,24 @@ export function ruleQuestion(q) {
   return { kind: 'rule', id: q.q, text: q.q, opts: order.map((i) => q.o[i]), answer: order.indexOf(q.a), why: q.why, ref: q.ref };
 }
 
-// miss = { signs: [code], rules: [question text] } from the learner's saved mistakes
-export function buildSet(mode, signs, rules, miss = { signs: [], rules: [] }) {
+export function sceneQuestion(sc) {
+  const order = shuffle([0, 1, 2, 3]);
+  return { kind: 'scene', id: sc.id, scene: sc, text: sc.text, opts: order.map((i) => sc.opts[i]), answer: order.indexOf(sc.answer), why: sc.why };
+}
+
+// miss = { signs: [code], rules: [question text], scenes: [id] }: what is due for review
+export function buildSet(mode, signs, rules, miss = { signs: [], rules: [], scenes: [] }) {
   if (mode === 'mistakes') {
     const sq = signs.filter((s) => miss.signs.includes(s.code)).map((s) => signQuestion(s, signs));
     const rq = rules.filter((r) => miss.rules.includes(r.q)).map(ruleQuestion);
-    return shuffle([...sq, ...rq]);
+    const cq = SCENES.filter((c) => (miss.scenes || []).includes(c.id)).map(sceneQuestion);
+    return shuffle([...sq, ...rq, ...cq]);
+  }
+  if (mode === 'scenes') return shuffle(SCENES).map(sceneQuestion);
+  if (mode === 'quick') {
+    const sq = shuffle(signs).slice(0, 5).map((s) => signQuestion(s, signs));
+    const rq = shuffle(rules).slice(0, 4).map(ruleQuestion);
+    return shuffle([...sq, ...rq, sceneQuestion(shuffle(SCENES)[0])]);
   }
   if (mode === 'exam') {
     const sq = shuffle(signs).slice(0, EXAM.signShare).map((s) => signQuestion(s, signs));
@@ -70,6 +85,14 @@ const SIGN_TOPICS = [
   { name: 'تابلوهای انتظامی', cat: 'انتظامی', icon: 1010 },
   { name: 'تابلوهای اخباری', cat: 'اخباری', icon: 4310 },
 ];
+// topic a question belongs to, for the readiness page
+export const TOPICS = [...SIGN_TOPICS.map((t) => t.name), ...RULE_TOPICS.map((t) => t.name), SCENE_TOPIC];
+export function topicOf(q) {
+  if (q.kind === 'scene') return SCENE_TOPIC;
+  if (q.kind === 'rule') return RULE_TOPICS.find((t) => t.test(q.ref)).name;
+  return (SIGN_TOPICS.find((t) => t.cat === q.sign.category) || SIGN_TOPICS[0]).name;
+}
+
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 // Like chunk, but a short tail joins the previous level so no level is tiny.
 const levelChunks = (a, n) => {

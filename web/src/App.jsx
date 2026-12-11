@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import allSigns from '../../data/signs/signs.json';
 import rules from './rules.json';
 import { ruleFor } from './signs-explain.js';
-import { EXAM, buildRoad, buildSet, levelSet, shuffle, stars, usableSigns } from './questions.js';
+import { EXAM, TOPICS, buildRoad, buildSet, levelSet, shuffle, stars, topicOf, usableSigns } from './questions.js';
+import { count, due, dueCount, review, streak, touchStreak } from './progress.js';
+import Scene from './Scene.jsx';
+import { Cards, Library, Licence, Ready } from './Extras.jsx';
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
 
@@ -28,18 +31,15 @@ const COOKIE = (() => {
 const Icon = {
   close: 'M6.4 19 5 17.6 10.6 12 5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4Z',
   check: 'M9.55 18 3.85 12.3 5.275 10.875 9.55 15.15 18.725 5.975 20.15 7.4Z',
+  flame: 'M12 23q-3.35 0-5.675-2.325Q4 18.35 4 15q0-3.2 2.125-6.075T12 3q.35 2.75 1.888 4.613Q15.425 9.475 17 11q1.4 1.35 2.2 3.025Q20 15.7 20 17.5q0 2.3-2.325 3.9Q15.35 23 12 23Zm0-2q1.45 0 2.475-.95Q15.5 19.1 15.5 17.75q0-1.2-.75-2.3T12 12.6q-2 1.75-2.75 2.85-.75 1.1-.75 2.3 0 1.35 1.025 2.3Q10.55 21 12 21Z',
+  volume: 'M14 20.725v-2.05q2.25-.65 3.625-2.5T19 12q0-2.325-1.375-4.175T14 5.325v-2.05q3.1.7 5.05 3.137Q21 8.85 21 12t-1.95 5.588Q17.1 20.025 14 20.725ZM3 15V9h4l5-5v16l-5-5Zm11 1V7.95q1.175.55 1.838 1.65Q16.5 10.7 16.5 12q0 1.275-.662 2.363Q15.175 15.45 14 16Z',
+  mute: 'M19.8 22.6 16.775 19.575q-.625.4-1.325.688-.7.287-1.45.462v-2.05q.35-.125.688-.25.337-.125.637-.3L12 14.8V20l-5-5H3V9h3.2L1.4 4.2l1.4-1.4 18.4 18.4Zm-.2-5.8-1.45-1.45q.425-.775.638-1.625Q19 12.875 19 12q0-2.35-1.375-4.2T14 5.325v-2.05q3.1.7 5.05 3.137Q21 8.85 21 12q0 1.325-.362 2.55-.363 1.225-1.038 2.25Zm-3.35-3.35L14 11.2V7.95q1.175.55 1.838 1.65Q16.5 10.7 16.5 12q0 .375-.062.738-.063.362-.188.712ZM12 9.2 9.4 6.6 12 4Z',
+  restart: 'M12 20q-3.35 0-5.675-2.325Q4 15.35 4 12q0-3.35 2.325-5.675Q8.65 4 12 4q1.725 0 3.3.713 1.575.712 2.7 2.037V4h2v7h-7V9h4.2q-.8-1.4-2.187-2.2Q13.625 6 12 6 9.5 6 7.75 7.75T6 12q0 2.5 1.75 4.25T12 18q1.925 0 3.475-1.1T17.65 14h2.1q-.7 2.65-2.85 4.325Q14.75 20 12 20Z',
   bulb: 'M12 22q-.825 0-1.412-.587Q10 20.825 10 20h4q0 .825-.587 1.413Q12.825 22 12 22Zm-4-3v-2h8v2Zm.25-3q-1.725-1.025-2.738-2.75Q4.5 11.525 4.5 9.5q0-3.125 2.188-5.313Q8.875 2 12 2q3.125 0 5.312 2.187Q19.5 6.375 19.5 9.5q0 2.025-1.012 3.75-1.013 1.725-2.738 2.75Z',
 };
-// Wrong answers persist in the browser so the learner can drill them later; a right answer removes it.
-const MISS_KEY = 'ghabooli.mistakes';
-const loadMiss = () => { try { return { signs: [], rules: [], ...JSON.parse(localStorage.getItem(MISS_KEY)) }; } catch { return { signs: [], rules: [] }; } };
-function recordMiss(q, wrong) {
-  const m = loadMiss(), k = q.kind === 'rule' ? 'rules' : 'signs';
-  m[k] = m[k].filter((x) => x !== q.id);
-  if (wrong) m[k].push(q.id);
-  localStorage.setItem(MISS_KEY, JSON.stringify(m));
-}
-const missCount = (m) => m.signs.length + m.rules.length;
+// what is due for review (spaced repetition, see progress.js)
+const loadMiss = () => due();
+const missCount = dueCount;
 
 // Split an explanation into bite-sized steps the learner reveals one at a time.
 const chunks = (t) => {
@@ -55,10 +55,10 @@ const chunks = (t) => {
 export function lesson(q, picked) {
   const wrong = picked !== q.answer;
   const steps = [{ t: 'verdict' }];
-  if (q.kind === 'rule') {
+  if (!q.sign) {
     const [body, tip] = q.why.split(/\n?یادت بمونه:\s*/);
     chunks(body).forEach((x) => steps.push({ t: 'text', x }));
-    steps.push({ t: 'tip', x: tip || null, src: `ماده ${fa(q.ref)} آیین‌نامه راهنمایی و رانندگی` });
+    steps.push({ t: 'tip', x: tip || null, src: q.ref ? `ماده ${fa(q.ref)} آیین‌نامه راهنمایی و رانندگی` : 'آیین‌نامه راهنمایی و رانندگی، بخش حق تقدم' });
   } else {
     chunks(ruleFor(q.sign)).forEach((x) => steps.push({ t: 'text', x }));
     steps.push({ t: 'tip', x: null, src: `استاندارد ملی ۱۴۸۱۵-۱، تابلوی ${fa(q.sign.code)}` });
@@ -80,16 +80,17 @@ const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY))
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
-export const pathOf = (run, view) => (!run ? (view === 'road' ? '/road' : '/') : run.level ? `/level/${run.level.id + 1}` : `/${run.mode}`);
+const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence']; // screens that are not a run of questions
+export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : `/${run.mode}`);
 const fresh = (run, view = 'home') => ({ run, view, left: EXAM.minutes * 60, done: false, fixed: false });
 // the state for an address; keeps the current run when it already matches
 function stateFor(path, cur) {
   if (cur.run && pathOf(cur.run) === path) return cur;
   const lv = path.match(/^\/level\/(\d+)$/), l = lv && LEVELS[lv[1] - 1];
   if (l) { const p = loadPart()[l.id]; return p ? { ...fresh(p.run), fixed: p.fixed } : fresh(newRun('level', levelSet(l, signs), l)); }
-  if (path === '/exam') return fresh(newRun('exam'));
+  if (['/exam', '/quick', '/scenes'].includes(path)) return fresh(newRun(path.slice(1)));
   if (path === '/mistakes' && missCount(loadMiss())) return fresh(newRun('mistakes'));
-  return fresh(null, path === '/road' ? 'road' : 'home');
+  return fresh(null, VIEWS.includes(path.slice(1)) ? path.slice(1) : 'home');
 }
 const init = stateFor(location.pathname, saved);
 history.replaceState(null, '', pathOf(init.run, init.view));
@@ -104,6 +105,7 @@ export default function App() {
   const [prog, setProg] = useState(loadRoad);
   const [driveFrom, setDriveFrom] = useState(null);
   const [part, setPart] = useState(loadPart);
+  const [days, setStreak] = useState(streak);
   // keep the open level saved however the user leaves it (close, Back, closing the tab); drop it once finished
   useEffect(() => {
     if (!run?.level) return;
@@ -152,7 +154,9 @@ export default function App() {
   const learned = picked != null && (steps.at(-1).t !== 'retry' || fixed); // a wrong answer must be re-picked first
   const answer = (i) => {
     if (picked != null) return;
-    recordMiss(q, i !== q.answer);
+    review(q, i !== q.answer);
+    count(topicOf(q), i === q.answer);
+    setStreak(touchStreak() && streak());
     (i === q.answer ? sound.right : sound.wrong)();
     setMiss(loadMiss());
     setRun((r) => ({ ...r, answers: Object.assign([...r.answers], { [r.i]: i }) }));
@@ -170,6 +174,7 @@ export default function App() {
       }
     }
   };
+  const home = () => setView('home');
   const firstOpen = () => road.flatMap((t) => t.levels).findIndex((l) => !(prog[l.id] >= 1));
   const playLevel = (l, over = false) => {
     if (!over && part[l.id]) { setRun(part[l.id].run); setFixed(part[l.id].fixed); setDone(false); return; }
@@ -193,6 +198,7 @@ export default function App() {
   useEffect(() => { window.scrollTo({ top: 0 }); }, [run?.i, done]);
 
   const screen = !run ? view : done ? 'result' : 'question';
+  const passed = firstOpen() < 0 ? LEVELS.length : firstOpen();
   const last = run && run.i === run.qs.length - 1;
 
   return (
@@ -201,12 +207,16 @@ export default function App() {
         <RoadMap topics={road} progress={prog} partial={part} driveFrom={driveFrom} iconUrl={byCode}
           onPlay={playLevel} onBack={() => { setDriveFrom(null); setView('home'); }} />
       )}
-      {screen !== 'home' && screen !== 'road' && <header className="bar">
+      {(screen === 'question' || screen === 'result') && <header className="bar">
         <div className="bar-inner">
           {screen === 'question' ? (
             <>
               <md-icon-button aria-label="خروج از آزمون" onClick={leave}><Svg d={Icon.close} /></md-icon-button>
               <span className="count">سؤال {fa(run.i + 1)} از {fa(run.qs.length)}</span>
+              {run.i > 0 && run.mode !== 'mistakes' && (
+                <md-icon-button className="restart" aria-label="شروع دوباره از سؤال اول" title="شروع دوباره"
+                  onClick={() => confirm('این دور از اول شروع بشه؟ جواب‌های این دور پاک می‌شه.') && (run.level ? playLevel(run.level, true) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
+              )}
               {run.timed && <span className={`clock ${left <= 60 ? 'low' : ''}`} aria-label="زمان باقی‌مانده">{fa(Math.floor(left / 60))}:{fa(String(left % 60).padStart(2, '0'))}</span>}
             </>
           ) : <h1 className="brand">قبولی</h1>}
@@ -215,7 +225,12 @@ export default function App() {
       </header>}
 
       <main className={`shell s-${screen}`} aria-live="polite">
-        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : start(m))} misses={missCount(miss)} done={Math.max(0, firstOpen() < 0 ? road.flatMap((t) => t.levels).length : firstOpen())} total={road.flatMap((t) => t.levels).length} />}
+        {screen === 'home' && <Home onStart={(m) => (m === 'road' ? (setDriveFrom(null), setView('road')) : ['cards', 'signs', 'ready', 'licence'].includes(m) ? setView(m) : start(m))}
+          misses={missCount(miss)} done={passed} total={LEVELS.length} days={days} />}
+        {screen === 'cards' && <Cards signs={signs} img={img} explain={ruleFor} onBack={home} onReview={(sign, wrong) => { review({ kind: 'pick-name', id: sign.code }, wrong); count(topicOf({ kind: 'pick-name', sign }), !wrong); setStreak(touchStreak() && streak()); }} />}
+        {screen === 'signs' && <Library signs={signs} img={img} explain={ruleFor} onBack={home} />}
+        {screen === 'ready' && <Ready topics={TOPICS} onBack={home} onStart={(m) => (m === 'road' ? setView('road') : start(m))} />}
+        {screen === 'licence' && <Licence left={LEVELS.length - passed} onBack={home} onRoad={() => setView('road')} />}
         {screen === 'question' && <Question key={run.i} q={q} n={run.i + 1} picked={picked} onAnswer={answer}
           steps={steps} fixed={fixed} onFixed={() => setFixed(true)}
           nextBtn={learned && <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>} />}
@@ -257,11 +272,19 @@ function Wheel() {
   );
 }
 
-function Home({ onStart, misses, done, total }) {
+function Home({ onStart, misses, done, total, days }) {
+  const [muted, setMuted] = useState(sound.isMuted);
+  const install = useInstall();
   const modes = [
     { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} مرحله از ${fa(total)} رد شده، ادامه بده` : `${fa(total)} مرحله، از آسون به سخت`, primary: true, wide: true },
+    { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال منتظر مرورن` : 'امروز چیزی برای مرور نیست', off: !misses },
+    { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال، حدود ۵ دقیقه` },
     { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
-    { mode: 'mistakes', code: 3933, title: 'اشتباه‌های من', sub: misses ? `${fa(misses)} سؤال برای مرور` : 'هنوز اشتباهی نداری', off: !misses },
+    { mode: 'scenes', code: 1013, title: 'حق تقدم در تقاطع', sub: 'سؤال‌های تصویری' },
+    { mode: 'cards', code: 3510, title: 'فلش‌کارت تابلوها', sub: 'ببین، حدس بزن، برگردون' },
+    { mode: 'signs', code: 4310, title: 'کتابخونه تابلوها', sub: 'همه تابلوها با توضیح' },
+    { mode: 'ready', code: 4810, title: 'چقدر آماده‌ای؟', sub: 'آمادگیت در هر موضوع' },
+    { mode: 'licence', code: 1168, title: 'گواهی‌نامه من', sub: done >= total ? 'آماده‌ست، بگیرش' : `${fa(total - done)} مرحله مونده` },
   ];
   return (
     <section className="home">
@@ -269,6 +292,13 @@ function Home({ onStart, misses, done, total }) {
         <Wheel />
         <h1 className="name">قبولی</h1>
         <p className="slogan">از همون بار اول.</p>
+        <div className="hero-tools">
+          <span className={`streak ${days.today ? 'on' : ''}`} title={`بهترین: ${fa(days.best)} روز`}>
+            <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم` : 'امروز شروع کن'}
+          </span>
+          <md-icon-button aria-label={muted ? 'روشن کردن صدا' : 'قطع صدا'} onClick={() => setMuted(sound.toggleMute())}><Svg d={muted ? Icon.mute : Icon.volume} /></md-icon-button>
+          {install && <md-filled-tonal-button className="install" onClick={install}>نصب روی گوشی</md-filled-tonal-button>}
+        </div>
       </div>
       <div className="modes">
         {modes.map((m) => (
@@ -281,6 +311,20 @@ function Home({ onStart, misses, done, total }) {
       </div>
     </section>
   );
+}
+
+// "Add to home screen": the browser's install prompt, when it offers one
+let installEvent = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; dispatchEvent(new Event('ghabooli-install')); });
+function useInstall() {
+  const [ev, setEv] = useState(installEvent);
+  useEffect(() => {
+    const on = () => setEv(installEvent);
+    addEventListener('ghabooli-install', on);
+    addEventListener('appinstalled', () => setEv(null));
+    return () => removeEventListener('ghabooli-install', on);
+  }, []);
+  return ev && (async () => { ev.prompt(); await ev.userChoice; installEvent = null; setEv(null); });
 }
 
 function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
@@ -297,7 +341,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
   useEffect(() => { if (swap) latest.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [swap]);
 
   const state = (i) => !answered ? '' : i === q.answer ? 'right' : i === picked ? 'wrong' : 'dim';
-  const label = (o) => (q.kind === 'rule' ? o : o.name_fa);
+  const label = (o) => (q.sign ? o.name_fa : o);
   const grid = q.kind === 'pick-image';
 
   return (
@@ -308,7 +352,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
           <h2 className="q-text">{q.text}</h2>
         </div>
         {q.kind === 'pick-name' && <div className="plate"><img src={img(q.sign)} alt="تابلوی این سؤال" /></div>}
-        {nextBtn && <div className="q-next">{nextBtn}</div>}
+        {q.kind === 'scene' && <div className="plate scene-plate"><Scene scene={q.scene} label="تصویر تقاطع این سؤال" signUrl={byCode} /></div>}
       </div>
       <div className="q-body">
       {!swap && <ul className={`opts ${grid ? 'grid' : ''}`} role="radiogroup" aria-label="گزینه‌ها">
@@ -335,6 +379,7 @@ function Question({ q, n, picked, onAnswer, steps, fixed, onFixed, nextBtn }) {
           ))}
         </section>
       )}
+      {nextBtn && <div className="q-next">{nextBtn}</div>}
       </div>
     </section>
   );
@@ -347,7 +392,7 @@ function Step({ st, q, picked, fixed, onFixed, label }) {
     return (
       <>
         <h2><span className="badge"><Svg d={ok ? Icon.check : Icon.close} /></span>{ok ? 'آفرین، درسته' : 'اشکال نداره، با هم ببینیم چرا'}</h2>
-        {q.kind === 'rule'
+        {!q.sign
           ? !ok && <p className="answer">جواب درست: {q.opts[q.answer]}</p>
           : (
             <div className="pair">
@@ -374,14 +419,14 @@ function Retry({ q, fixed, onFixed, label }) {
   const [miss, setMiss] = useState([]);
   return (
     <div className="retry">
-      <h3>{fixed ? 'حالا یادت موند' : q.kind === 'rule' ? 'حالا خودت دوباره جواب بده:' : `حالا خودت پیداش کن: «${q.sign.name_fa}» کدومه؟`}</h3>
-      <div className={`mini ${q.kind === 'rule' ? '' : 'imgs'}`}>
+      <h3>{fixed ? 'حالا یادت موند' : !q.sign ? 'حالا خودت دوباره جواب بده:' : `حالا خودت پیداش کن: «${q.sign.name_fa}» کدومه؟`}</h3>
+      <div className={`mini ${q.sign ? 'imgs' : ''}`}>
         {order.map((i, k) => {
           const s = fixed && i === q.answer ? 'right' : miss.includes(i) ? 'wrong' : '';
           return (
-            <button key={i} className={`chip ${s}`} aria-label={q.kind === 'rule' ? undefined : `گزینه ${fa(k + 1)}`} disabled={fixed || miss.includes(i)}
+            <button key={i} className={`chip ${s}`} aria-label={!q.sign ? undefined : `گزینه ${fa(k + 1)}`} disabled={fixed || miss.includes(i)}
               onClick={() => (i === q.answer ? (sound.right(), onFixed()) : (sound.wrong(), setMiss((m) => [...m, i])))}>
-              {q.kind === 'rule' ? label(q.opts[i]) : <img src={img(q.opts[i])} alt="" />}
+              {!q.sign ? label(q.opts[i]) : <img src={img(q.opts[i])} alt="" />}
               <md-ripple></md-ripple>
             </button>
           );
@@ -400,6 +445,7 @@ function Result({ run, onHome, onRetry, onAgain }) {
     <section className="result">
       {st != null && <p className="big-stars" aria-label={`${fa(st)} ستاره`}>{[0, 1, 2].map((k) => <i key={k} className={k < st ? 'on' : ''} style={{ animationDelay: `${k * .18}s` }}>★</i>)}</p>}
       <h2>{wrong.length ? `${fa(right)} از ${fa(run.qs.length)} درست` : 'همه رو درست زدی'}</h2>
+      {run.mode === 'exam' && <p className={`verdict-line ${right >= EXAM.pass ? 'ok' : 'bad'}`}>{right >= EXAM.pass ? 'اگه آزمون واقعی بود، قبول شده بودی.' : `برای قبولی حداقل ${fa(EXAM.pass)} جواب درست لازمه. ${fa(EXAM.pass - right)} تای دیگه مونده.`}</p>}
       <p className="lead">{st === 0 ? 'برای رد شدن از این مرحله باید بیشتر سؤال‌ها رو درست بزنی. توضیح‌ها رو یه بار دیگه ببین و دوباره امتحان کن.'
         : st ? 'مرحله رد شد. ماشینت توی جاده یه قدم جلو رفت.'
         : wrong.length ? `${fa(wrong.length)} سؤال مونده که باید یه بار دیگه ببینی.` : 'حالا یه دور آزمون کامل بزن.'}</p>
@@ -422,7 +468,7 @@ function Result({ run, onHome, onRetry, onAgain }) {
           {wrong.map((q, i) => (
             <li key={i}>
               {q.sign && <span className="tile"><img src={img(q.sign)} alt="" /></span>}
-              <div>{q.text}<small>{q.kind === 'rule' ? q.opts[q.answer] : q.sign.name_fa}</small></div>
+              <div>{q.text}<small>{q.sign ? q.sign.name_fa : q.opts[q.answer]}</small></div>
             </li>
           ))}
         </ul>

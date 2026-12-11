@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/questions.test.js"
+    "test": "node --test src/questions.test.js src/progress.test.js"
   },
   "dependencies": {
     "@material/web": "^2.5.0",
