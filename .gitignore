@@ -4,3 +4,7 @@ dist/
 .claude/
 # INSO standard PDFs are copyrighted; download links are in data/README.md
 data/sources/
+
+# test builds: made locally, not kept in git
+store/*.apk
+store/*.aab

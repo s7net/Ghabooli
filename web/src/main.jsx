@@ -7,8 +7,11 @@ import '@material/web/ripple/ripple.js';
 import '@material/web/focus/md-focus-ring.js';
 import './style.css';
 import App from './App.jsx';
+import { isApp, startApp } from './native.js';
 
 createRoot(document.getElementById('root')).render(<App />);
+startApp();
 
 // offline + installable; only in the built site, so dev keeps hot reload
-if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+// (the Android app already has every file inside it)
+if (import.meta.env.PROD && !isApp && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));

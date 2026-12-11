@@ -12,6 +12,7 @@ import { Cards, Junction, Library, Licence, Ready, Rewards, Support } from './Ex
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
 import { Dialogs, ask } from './dialog.jsx';
+import { SITE, buzz, isApp, shareText } from './native.js';
 
 const crops = import.meta.glob('../../data/signs/inso_crops/*.png', { eager: true, query: '?url', import: 'default' });
 const img = (s) => crops[`../../data/signs/${s.image}`];
@@ -73,13 +74,7 @@ export function lesson(q, picked) {
 }
 
 // the daily challenge result as text with coloured squares, ready to paste anywhere
-const dailyText = (marks) => `چالش امروز قبولی، ${new Date().toLocaleDateString('fa-IR')}\n${marks.map((m) => (m ? '🟩' : '🟥')).join('')}  ${fa(marks.filter(Boolean).length)} از ${fa(marks.length)}\n${location.origin}/daily`;
-async function shareText(text) {
-  try {
-    if (navigator.share) { await navigator.share({ text }); return ''; }
-    await navigator.clipboard.writeText(text); return 'کپی شد';
-  } catch { return ''; } // closed the share sheet
-}
+const dailyText = (marks) => `چالش امروز قبولی، ${new Date().toLocaleDateString('fa-IR')}\n${marks.map((m) => (m ? '🟩' : '🟥')).join('')}  ${fa(marks.filter(Boolean).length)} از ${fa(marks.length)}\n${SITE}/daily`;
 
 const Svg = ({ d, className }) => <svg viewBox="0 0 24 24" className={className} aria-hidden="true"><path d={d} /></svg>;
 
@@ -94,7 +89,7 @@ const loadPart = () => { try { return JSON.parse(localStorage.getItem(PART_KEY))
 // Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
 const LEVELS = road.flatMap((t) => t.levels);
 const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
-const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کلکسیون تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم', support: 'پشتیبانی و بازیابی', rewards: 'نشان‌ها و ماشین‌ها' };
+const VIEW_TITLES = { road: 'مسیر گواهی‌نامه', cards: 'فلش‌کارت تابلوها', signs: 'کلکسیون تابلوها', ready: 'چقدر آماده‌ای؟', licence: 'گواهی‌نامه من', scenes: 'حق تقدم', support: 'پشتیبانی و بازیابی', rewards: 'جایزه‌ها' };
 const MODE_TITLES = { exam: 'آزمون کامل', quick: 'آزمون سریع', mistakes: 'مرور امروز', retry: 'تمرین اشتباه‌ها', scenes: 'حق تقدم', topic: 'تمرین موضوعی', daily: 'چالش امروز' };
 const VIEWS = ['road', 'cards', 'signs', 'ready', 'licence', 'scenes', 'support', 'rewards']; // screens that are not a run of questions
 export const pathOf = (run, view) => (!run ? (VIEWS.includes(view) ? `/${view}` : '/') : run.level ? `/level/${run.level.id + 1}` : run.stage != null ? `/scenes/${run.stage + 1}` : `/${run.mode}`);
@@ -212,7 +207,7 @@ export default function App() {
     setStreak(touchStreak() && streak());
     const combo = i === q.answer ? (run.combo || 0) + 1 : 0;
     if (i === q.answer) { sound.right(1 + Math.min(combo - 1, 8) * .035); if (q.sign) collect(q.sign.code); noteBest('combo', combo); } else sound.wrong();
-    if (!sound.isMuted()) navigator.vibrate?.(i === q.answer ? 12 : [40, 50, 40]);
+    if (!sound.isMuted()) buzz(i === q.answer);
     setMiss(loadMiss());
     setToday(answeredToday());
     setRun((r) => ({ ...r, combo, answers: Object.assign([...r.answers], { [r.i]: i }) }));
@@ -413,17 +408,17 @@ function Home({ onStart, misses, done, total, days, today, stagesDone, collected
   useEffect(() => { const f = () => bump((n) => n + 1); addEventListener('ghabooli-goal', f); return () => removeEventListener('ghabooli-goal', f); }, []);
   const install = useInstall();
   const modes = [
-    { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} مرحله از ${fa(total)} رد شده، ادامه بده` : `${fa(total)} مرحله، از آسون به سخت`, primary: true, wide: true },
-    { mode: 'daily', code: 1500, title: 'چالش امروز', sub: daily ? <span className="d-grid" aria-label={`${fa(daily.filter(Boolean).length)} از ${fa(daily.length)} درست، فردا دوباره`}>{daily.map((ok, k) => <i key={k} className={ok ? 'ok' : ''} />)}</span> : '۵ سؤال، برای همه یکی', fresh: !daily },
-    { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال منتظر مرورن` : 'امروز چیزی برای مرور نیست', off: !misses },
-    { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال، حدود ۵ دقیقه` },
-    { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `مثل آزمون واقعی: ${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
-    { mode: 'scenes', code: 1013, title: 'حق تقدم', sub: stagesDone ? `${fa(stagesDone)} از ${fa(SCENE_STAGES.length)} مرحله رد شده` : `${fa(SCENE_STAGES.length)} مرحله تصویری` },
-    { mode: 'cards', code: 3510, title: 'فلش‌کارت تابلوها', sub: 'ببین، حدس بزن، برگردون' },
-    { mode: 'signs', code: 4310, title: 'کلکسیون تابلوها', sub: `${fa(collected)} از ${fa(signsN)} جمع شده` },
-    { mode: 'rewards', code: 4458, title: 'نشان‌ها و ماشین‌ها', sub: `${fa(badgesN)} نشان گرفتی` },
-    { mode: 'ready', code: 4810, title: 'چقدر آماده‌ای؟', sub: 'آمادگیت در هر موضوع' },
-    { mode: 'licence', code: 1168, title: 'گواهی‌نامه من', sub: done >= total ? 'آماده‌ست، بگیرش' : `${fa(total - done)} مرحله مونده` },
+    { mode: 'road', code: 1030, title: 'مسیر گواهی‌نامه', sub: done ? `${fa(done)} از ${fa(total)} مرحله` : `${fa(total)} مرحله`, primary: true, wide: true },
+    { mode: 'daily', code: 1500, title: 'چالش امروز', sub: daily ? <span className="d-grid" aria-label={`${fa(daily.filter(Boolean).length)} از ${fa(daily.length)} درست، فردا دوباره`}>{daily.map((ok, k) => <i key={k} className={ok ? 'ok' : ''} />)}</span> : '۵ سؤال', fresh: !daily },
+    { mode: 'mistakes', code: 3933, title: 'مرور امروز', sub: misses ? `${fa(misses)} سؤال` : 'چیزی نمونده', off: !misses },
+    { mode: 'quick', code: 3100, title: 'آزمون سریع', sub: `${fa(10)} سؤال` },
+    { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه` },
+    { mode: 'scenes', code: 1013, title: 'حق تقدم', sub: stagesDone ? `${fa(stagesDone)} از ${fa(SCENE_STAGES.length)} مرحله` : `${fa(SCENE_STAGES.length)} مرحله` },
+    { mode: 'cards', code: 3510, title: 'فلش‌کارت', sub: 'تابلوها' },
+    { mode: 'signs', code: 4310, title: 'کلکسیون', sub: `${fa(collected)} از ${fa(signsN)} تابلو` },
+    { mode: 'rewards', code: 4458, title: 'جایزه‌ها', sub: `${fa(badgesN)} نشان` },
+    { mode: 'ready', code: 4810, title: 'آمادگی', sub: 'در هر موضوع' },
+    { mode: 'licence', code: 1168, title: 'گواهی‌نامه', sub: done >= total ? 'آماده‌ست' : `${fa(total - done)} مرحله مونده` },
   ];
   return (
     <section className="home">
@@ -437,9 +432,9 @@ function Home({ onStart, misses, done, total, days, today, stagesDone, collected
             <Svg d={Icon.flame} />{days.n ? `${fa(days.n)} روز پشت سر هم${MILESTONES.includes(days.n) && days.today ? '، عالیه!' : ''}` : 'امروز شروع کن'}
           </span>
           <span className={`streak today ${today >= goal() ? 'met' : ''}`} style={{ '--g': Math.min(today / goal(), 1) }}>امروز {fa(today)} از {fa(goal())} سؤال</span>
-          {!online && <span className="streak off">بدون اینترنت</span>}
+          {!online && !isApp && <span className="streak off">بدون اینترنت</span>}
           <md-icon-button aria-label={muted ? 'روشن کردن صدا' : 'قطع صدا'} onClick={() => setMuted(sound.toggleMute())}><Svg d={muted ? Icon.mute : Icon.volume} /></md-icon-button>
-          {install && <button className="streak install" onClick={install}><Svg d={Icon.download} />{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</button>}
+          {install && <button className="streak install" onClick={install} aria-label="نصب اپ"><Svg d={Icon.download} /><span>{matchMedia('(pointer: coarse)').matches ? 'نصب روی گوشی' : 'نصب اپ'}</span></button>}
         </div>
       </div>
       <div className="modes">
@@ -488,7 +483,7 @@ function Settings({ onSupport }) {
 
 // "Add to home screen": the browser's install prompt, when it offers one
 let installEvent = null;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; dispatchEvent(new Event('ghabooli-install')); });
+if (!isApp) addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; dispatchEvent(new Event('ghabooli-install')); });
 function useInstall() {
   const [ev, setEv] = useState(installEvent);
   useEffect(() => {
@@ -622,7 +617,7 @@ function Result({ run, used, onHome, onRetry, onAgain, onNext }) {
   const [shared, setShared] = useState('');
   const share = async () => setShared(await shareText(run.mode === 'daily'
     ? dailyText(run.qs.map((q, k) => run.answers[k] === q.answer))
-    : `${fa(right)} از ${fa(run.qs.length)} سؤال آیین‌نامه رو درست زدم.\n${location.origin}`));
+    : `${fa(right)} از ${fa(run.qs.length)} سؤال آیین‌نامه رو درست زدم.\n${SITE}`));
   const byTopic = run.qs.length >= 10 ? Object.entries(wrong.reduce((a, q) => ({ ...a, [topicOf(q)]: (a[topicOf(q)] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]) : [];
   const out = run.timed && used >= EXAM.minutes * 60;
   return (

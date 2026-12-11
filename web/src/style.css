@@ -1,3 +1,6 @@
+/* Vazirmatn (SIL OFL) ships with the app: works offline and where Google Fonts is blocked */
+@font-face { font-family: 'Vazirmatn'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: 'Vazirmatn'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/vazirmatn/files/vazirmatn-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
 /* Material 3 Expressive tokens. Seed: exam-sheet yellow; ink: asphalt. */
 :root {
   color-scheme: light dark;
@@ -398,9 +401,10 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .hero .slogan { font-size: 1.25rem; }
   .hero-tools { justify-content: center; }
   /* settings and small print: one quiet row under both columns */
-  .home > .settings { grid-column: 1 / -1; margin: 4px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: start; }
+  /* settings centred under the yellow panel, small print under the sections: same columns as the home grid */
+  .home > .settings { grid-column: 1 / -1; margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: center; text-align: start; }
+  .home > .settings .set-row { justify-content: center; }
   .home > .settings .fine { margin: 0; max-width: 58ch; }
-  .home > .settings .set-row { flex: none; }
   .home .modes { margin: 0; align-content: center; gap: 14px; }
   .mode { padding: 22px; border-radius: 32px; }
   .mode.primary { padding: 28px 22px; }
@@ -724,3 +728,16 @@ button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-icon-bu
 @media (prefers-reduced-motion: reduce) { .combo, .d-grid.big i, .toast { animation: none; } }
 .mode span.d-grid { display: flex; margin-top: 6px; }
 .streak.gold { background: #ffc21a; color: #23262c; }
+
+/* ---------- inside the Android app: feel like an app, not a web page ---------- */
+.in-app body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.in-app input, .in-app textarea, .in-app .faq p, .in-app .lesson p { -webkit-user-select: text; user-select: text; }
+.in-app img { -webkit-user-drag: none; }
+
+/* phone: streak, goal and sound on one line */
+@media (max-width: 959px) {
+  .hero-tools { flex-wrap: nowrap; gap: 6px; }
+  .hero-tools .streak { padding: 6px 11px 6px 10px; font-size: .84rem; white-space: nowrap; gap: 4px; }
+  .hero-tools md-icon-button { flex: none; margin-inline-start: auto; }
+  .hero-tools .install span { display: none; }
+}

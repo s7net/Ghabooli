@@ -8,6 +8,7 @@ import carBlue from './assets/kenney/scene_blue.png';
 import carGreen from './assets/kenney/scene_green.png';
 import carYellow from './assets/kenney/scene_yellow.png';
 import { ask } from './dialog.jsx';
+import { isApp, shareFile } from './native.js';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
 const BACK = 'M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6Z'; // points right: "back" in RTL
@@ -101,7 +102,7 @@ export function Library({ signs, img, explain, onBack, first, seen = {}, dueSign
       <Top title="کلکسیون تابلوها" onBack={onBack} />
       {(() => { const n = signs.filter((s) => seen[s.code]).length; return (
         <div className="collect">
-          <p><b>{fa(n)} از {fa(signs.length)}</b> تابلو جمع کردی. هر تابلو اولین باری که درست جوابش رو بدی رنگی می‌شه؛ اونایی که «مرور» دارن رو یادت رفته.</p>
+          <p><b>{fa(n)} از {fa(signs.length)}</b> تابلو. با اولین جواب درست، تابلو رنگی می‌شه.</p>
           <div className="bar-track"><i style={{ width: `${(n / signs.length) * 100}%` }} /></div>
         </div>); })()}
       <input className="x-search" type="search" placeholder="جستجو: ایست، سبقت، پارک…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="جستجوی تابلو" />
@@ -213,10 +214,7 @@ export function Licence({ left, onBack, onRoad }) {
   }, [name, left]);
   const save = async () => {
     const blob = await new Promise((r) => cv.current.toBlob(r, 'image/png'));
-    const file = new File([blob], 'ghabooli-licence.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'گواهی‌نامه قبولی' }); return; } catch { /* closed: fall back to download */ } }
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name });
-    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    await shareFile(blob, 'ghabooli-licence.png', 'گواهی‌نامه قبولی');
   };
   return (
     <section className="x-page">
@@ -269,12 +267,14 @@ export function Junction({ stages, best, signUrl, onPlay, onBack }) {
 
 // ---------- support and recovery: where progress lives, backups, undo, fixing a stuck app, questions ----------
 const FAQ = [
-  ['پیشرفتم کجا ذخیره می‌شه؟', 'فقط روی همین مرورگر و همین دستگاه. هیچ حسابی نمی‌سازیم و چیزی به سرور فرستاده نمی‌شه. اگه داده‌های مرورگر رو پاک کنی یا حالت ناشناس باشی، پیشرفت هم پاک می‌شه؛ برای همین گاهی پشتیبان بگیر.'],
+  isApp ? ['پیشرفتم کجا ذخیره می‌شه؟', 'فقط روی همین گوشی. هیچ حسابی نمی‌سازیم و چیزی به سرور فرستاده نمی‌شه. اگه اپ رو حذف کنی یا داده‌هاش رو پاک کنی، پیشرفت هم پاک می‌شه؛ برای همین گاهی پشتیبان بگیر.']
+    : ['پیشرفتم کجا ذخیره می‌شه؟', 'فقط روی همین مرورگر و همین دستگاه. هیچ حسابی نمی‌سازیم و چیزی به سرور فرستاده نمی‌شه. اگه داده‌های مرورگر رو پاک کنی یا حالت ناشناس باشی، پیشرفت هم پاک می‌شه؛ برای همین گاهی پشتیبان بگیر.'],
   ['چطور پیشرفتم رو به گوشی دیگه ببرم؟', 'اینجا «فرستادن فایل پشتیبان» رو بزن و فایل رو برای خودت بفرست، مثلاً در تلگرام یا ایمیل. روی دستگاه دیگه فایل رو دانلود کن، همین صفحه رو باز کن و با «انتخاب فایل پشتیبان» بازش کن.'],
   ['«مرور امروز» چطور کار می‌کنه؟', 'سؤالی که غلط بزنی همون روز برمی‌گرده. هر بار درست بزنیش، دیرتر می‌بینیش: ۱، ۳، ۷ و ۱۴ روز بعد. بعد از اون یعنی یادش گرفتی.'],
   ['آزمون کامل چقدر شبیه آزمون واقعیه؟', '۳۰ سؤال در ۲۰ دقیقه، قبولی با حداقل ۲۶ جواب درست؛ اینها عددهایی‌اند که منابع آموزشی برای ۱۴۰۵ گزارش کردن. تا آخر آزمون درست و غلط نشون داده نمی‌شه و می‌تونی بین سؤال‌ها جابه‌جا بشی. بانک سؤال رسمی منتشر نشده، پس سؤال‌های ما از متن آیین‌نامه و تابلوهای استاندارد ساخته شدن.'],
-  ['بدون اینترنت کار می‌کنه؟', 'بعد از اولین بار باز کردن، بله. تصویر تابلوهایی که هنوز ندیدی ممکنه بدون اینترنت نیان.'],
-  ['اپ قفل کرده یا نسخه‌ی جدید نمیاد', 'دکمه‌ی «به‌روزرسانی کامل اپ» رو بزن. فایل‌های ذخیره‌شده‌ی اپ پاک و دوباره گرفته می‌شن؛ پیشرفتت دست نمی‌خوره.'],
+  isApp ? ['بدون اینترنت کار می‌کنه؟', 'بله، همه‌ی سؤال‌ها و تابلوها داخل خود اپ هستن.']
+    : ['بدون اینترنت کار می‌کنه؟', 'بعد از اولین بار باز کردن، بله. تصویر تابلوهایی که هنوز ندیدی ممکنه بدون اینترنت نیان.'],
+  ...(isApp ? [] : [['اپ قفل کرده یا نسخه‌ی جدید نمیاد', 'دکمه‌ی «به‌روزرسانی کامل اپ» رو بزن. فایل‌های ذخیره‌شده‌ی اپ پاک و دوباره گرفته می‌شن؛ پیشرفتت دست نمی‌خوره.']]),
 ];
 
 export function Support({ onBack }) {
@@ -290,15 +290,8 @@ export function Support({ onBack }) {
   const saveFile = async () => {
     const name = `ghabooli-${new Date().toLocaleDateString('en-CA')}.json`;
     const blob = new Blob([JSON.stringify(backup())], { type: 'application/json' });
-    const f = new File([blob], name, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [f] })) {
-      try { await navigator.share({ files: [f], title: 'پشتیبان قبولی' }); say('فایل پشتیبان فرستاده شد.'); return; }
-      catch (e) { if (e.name === 'AbortError') return; } // closed the share sheet
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    a.click(); URL.revokeObjectURL(a.href);
-    say(`فایل ${name} دانلود شد.`);
+    const how = await shareFile(blob, name, 'پشتیبان قبولی');
+    if (how) say(how === 'shared' ? 'فایل پشتیبان فرستاده شد.' : `فایل ${name} دانلود شد.`);
   };
   const loadFile = async (e) => {
     const f = e.target.files[0]; e.target.value = '';
@@ -333,7 +326,7 @@ export function Support({ onBack }) {
         <h2>پشتیبان‌گیری</h2>
         <p>پیشرفتت فقط روی همین دستگاهه. یک فایل کوچیک ازش بگیر و برای خودت بفرست تا هم امن بمونه، هم بتونی روی دستگاه دیگه ادامه بدی.</p>
         <div className="sup-row">
-          <md-filled-button onClick={saveFile}>{navigator.canShare ? 'فرستادن فایل پشتیبان' : 'دانلود فایل پشتیبان'}</md-filled-button>
+          <md-filled-button onClick={saveFile}>{isApp || navigator.canShare ? 'فرستادن فایل پشتیبان' : 'دانلود فایل پشتیبان'}</md-filled-button>
         </div>
       </div>
 
@@ -353,12 +346,14 @@ export function Support({ onBack }) {
           ? <><p>پیشرفتت از {new Date(undoAt).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })} نگه داشته شده؛ یعنی قبل از آخرین پاک کردن یا برگردوندن.</p>
             <md-filled-tonal-button onClick={doUndo}>برگرد به قبل</md-filled-tonal-button></>
           : <p>اگه پیشرفتت رو پاک کنی یا از پشتیبان برگردونی، نسخه‌ی قبلیش اینجا می‌مونه تا بتونی برگردی.</p>}
-        <hr />
-        <p>{kept ? 'مرورگر داده‌های قبولی رو دائمی نگه می‌داره.' : 'مرورگر ممکنه وقتی فضا کم باشه داده‌ها رو پاک کنه.'}</p>
-        {kept === false && <md-filled-tonal-button onClick={keep}>نگه داشتن دائمی داده‌ها</md-filled-tonal-button>}
-        <hr />
-        <p>اپ گیر کرده یا تغییرات جدید رو نمی‌بینی؟</p>
-        <md-filled-tonal-button onClick={refresh}>به‌روزرسانی کامل اپ</md-filled-tonal-button>
+        {!isApp && <>{/* the Android app keeps its data and gets updates from the store */}
+          <hr />
+          <p>{kept ? 'مرورگر داده‌های قبولی رو دائمی نگه می‌داره.' : 'مرورگر ممکنه وقتی فضا کم باشه داده‌ها رو پاک کنه.'}</p>
+          {kept === false && <md-filled-tonal-button onClick={keep}>نگه داشتن دائمی داده‌ها</md-filled-tonal-button>}
+          <hr />
+          <p>اپ گیر کرده یا تغییرات جدید رو نمی‌بینی؟</p>
+          <md-filled-tonal-button onClick={refresh}>به‌روزرسانی کامل اپ</md-filled-tonal-button>
+        </>}
       </div>
 
       <div className="sup-card">
@@ -383,7 +378,7 @@ export function Rewards({ badges, cars, ctx, carOpen, car, onCar, signUrl, onBac
   const got = badges.filter((b) => b.got).length;
   return (
     <section className="x-page">
-      <Top title="نشان‌ها و ماشین‌ها" onBack={onBack} />
+      <Top title="جایزه‌ها" onBack={onBack} />
       <div className="x-chips" role="tablist">
         <button role="tab" aria-selected={tab === 'badges'} className={tab === 'badges' ? 'on' : ''} onClick={() => setTab('badges')}>نشان‌ها ({fa(got)} از {fa(badges.length)})</button>
         <button role="tab" aria-selected={tab === 'cars'} className={tab === 'cars' ? 'on' : ''} onClick={() => setTab('cars')}>ماشین‌ها</button>
@@ -399,7 +394,7 @@ export function Rewards({ badges, cars, ctx, carOpen, car, onCar, signUrl, onBac
         </ul>
       ) : (
         <>
-          <p className="x-hint">ستاره‌هات: {fa(ctx.stars)}. با ستاره‌های جاده و حق تقدم ماشین‌های تازه باز می‌شه.</p>
+          <p className="x-hint">{fa(ctx.stars)} ستاره داری. ستاره بیشتر، ماشین تازه.</p>
           <ul className="garage">
             {cars.map((c) => {
               const open = carOpen(c, ctx);

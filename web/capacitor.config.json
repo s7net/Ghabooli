@@ -1,0 +1,10 @@
+{
+  "appId": "com.ghabooli.app",
+  "appName": "قبولی",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#fffaf0" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover" },
+    "SplashScreen": { "launchShowDuration": 600, "launchAutoHide": true, "backgroundColor": "#ffd23f", "showSpinner": false }
+  }
+}
