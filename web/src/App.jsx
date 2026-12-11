@@ -1,10 +1,9 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import allSigns from '../../data/signs/signs.json';
 import rules from './rules.json';
 import { ruleFor } from './signs-explain.js';
 import { EXAM, buildRoad, buildSet, levelSet, shuffle, stars, usableSigns } from './questions.js';
-
-const Road3D = lazy(() => import('./Road3D.jsx')); // three.js loads only when the road opens
+import RoadMap from './RoadMap.jsx';
 
 const crops = import.meta.glob('../../data/signs/inso_crops/*.png', { eager: true, query: '?url', import: 'default' });
 const img = (s) => crops[`../../data/signs/${s.image}`];
@@ -143,10 +142,8 @@ export default function App() {
   return (
     <>
       {screen === 'road' && (
-        <Suspense fallback={<div className="road3d loading">در حال ساختن جاده…</div>}>
-          <Road3D topics={road} progress={prog} driveFrom={driveFrom} iconUrl={byCode}
-            onPlay={playLevel} onBack={() => { setDriveFrom(null); setView('home'); }} />
-        </Suspense>
+        <RoadMap topics={road} progress={prog} driveFrom={driveFrom} iconUrl={byCode}
+          onPlay={playLevel} onBack={() => { setDriveFrom(null); setView('home'); }} />
       )}
       {screen !== 'home' && screen !== 'road' && <header className="bar">
         <div className="bar-inner">

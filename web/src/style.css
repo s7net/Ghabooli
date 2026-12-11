@@ -295,11 +295,42 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .big-stars i.on { color: #ffb300; animation: pop .5s var(--spring) both; }
 @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
 
-/* ---------- 3D road ---------- */
-.road3d { position: fixed; inset: 0; z-index: 10; background: #fff3c4; color: var(--on-surface); }
-.road3d.loading { display: grid; place-items: center; font-weight: 700; }
-.r3-canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; }
-.r3-canvas canvas { display: block; }
+/* ---------- road map (top-down) ---------- */
+.roadmap { position: fixed; inset: 0; z-index: 10; background: #a9cf6a; color: var(--on-surface); }
+.rm-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.rm-svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; height: auto; }
+.rm-shoulder, .rm-edge, .rm-asphalt, .rm-dash { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rm-shoulder { stroke: #e3d5ab; stroke-width: 80; }
+.rm-edge { stroke: #ffffff; stroke-width: 64; }
+.rm-asphalt { stroke: #3b3f47; stroke-width: 58; }
+.rm-dash { stroke: #ffd23f; stroke-width: 4; stroke-dasharray: 16 14; }
+.rm-topic rect { fill: #23262ce6; }
+.rm-topic text { fill: #ffd23f; font: 800 13px Vazirmatn, sans-serif; text-anchor: middle; }
+.rm-stop { cursor: pointer; outline: none; }
+.rm-post { stroke: #9aa0a8; stroke-width: 3; stroke-dasharray: 2 4; stroke-linecap: round; }
+.rm-pad { fill: #ffffff; stroke: #23262c; stroke-width: 4; transition: r .3s var(--spring); }
+.rm-stop.done .rm-pad { fill: #ffd23f; }
+.rm-stop.locked .rm-pad { fill: #9b9585; }
+.rm-num { font: 900 19px Vazirmatn, sans-serif; text-anchor: middle; fill: #23262c; pointer-events: none; }
+.rm-plate { fill: #fff; stroke: #23262c; stroke-width: 3; filter: drop-shadow(2px 4px 0 #0000002a); }
+.rm-stop.now .rm-plate { stroke: #ffb300; stroke-width: 5; }
+.rm-stop.now .rm-pad { animation: rm-pulse 1.4s ease-in-out infinite; }
+.rm-stop.sel .rm-pad, .rm-stop:focus-visible .rm-pad { stroke: #ffb300; stroke-width: 6; }
+@keyframes rm-pulse { 50% { r: 25px; } }
+.rm-lock { fill: #23262c; stroke: #23262c; stroke-width: 3; stroke-linejoin: round; }
+.rm-lock { fill-rule: nonzero; }
+.rm-stars { font-size: 15px; text-anchor: middle; fill: #0000003d; letter-spacing: 1px; }
+.rm-stars .on { fill: #ffb300; }
+.rm-lic-title { font: 800 12px Vazirmatn, sans-serif; fill: #ffd23f; text-anchor: middle; }
+.rm-lic-pass { font: 900 17px Vazirmatn, sans-serif; fill: #23262c; text-anchor: middle; }
+.rm-licence { animation: rm-float 2.4s ease-in-out infinite; }
+@keyframes rm-float { 50% { translate: 0 -6px; } }
+.roadmap .r3-card { position: fixed; }
+@media (prefers-color-scheme: dark) {
+  .roadmap { background: #3d5a2a; }
+  .rm-shoulder { stroke: #8f8262; }
+}
+@media (prefers-reduced-motion: reduce) { .rm-stop.now .rm-pad, .rm-licence { animation: none; } }
 .r3-top {
   position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 8px;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px; pointer-events: none;
@@ -322,7 +353,6 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
 .r3-stars i.on { color: #ffb300; }
 .r3-card md-filled-button { grid-column: 1 / -1; height: 52px; --md-filled-button-label-text-weight: 800; }
 .r3-lock { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--on-surface-variant); font-size: .92rem; }
-@media (prefers-color-scheme: dark) { .road3d { background: #1c1a14; } }
 .mode:not(.wide) { flex-direction: column; align-items: flex-start; gap: 10px; }
 
 /* compact hero: small wheel, name and slogan side by side with it */
