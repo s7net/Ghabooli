@@ -7,7 +7,6 @@ import rock1 from './assets/kenney/rock1.png';
 import rock2 from './assets/kenney/rock2.png';
 import rock3 from './assets/kenney/rock3.png';
 const ROCKS = [rock1, rock2, rock3];
-import { LANDMARKS, Landmark } from './landmarks.jsx';
 import * as sound from './sound.js';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
@@ -70,31 +69,21 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
     for (let t = 0; t <= L + 1; t += .05) samples.push(roadAt(pts, t));
     const clear = (x, y, gap) => samples.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 > gap * gap);
     const trees = [], flowers = [], ponds = [], rocks = [];
-    // landmarks go between two stops whose signs share a side, on the other side, scaled to the room left
-    const signSide = (i) => (pts[i + 1].x < W / 2 ? 1 : -1), spots = [];
-    for (let j = 0; j < L - 1; j++) {
-      if (signSide(j) !== signSide(j + 1)) continue;
-      const dir = -signSide(j), a = pts[j + 1], b = pts[j + 2], lo = Math.min(a.x, b.x), hi = Math.max(a.x, b.x);
-      const room = dir > 0 ? W - hi - 30 : lo - 30;
-      if (room >= 68) spots.push({ x: dir > 0 ? hi + 30 + room / 2 : lo - 30 - room / 2, y: (a.y + b.y) / 2 + 40, scale: Math.min(1, room / 116) });
-    }
-    const marks = LANDMARKS.map((m, k) => ({ ...m, ...spots[Math.floor((k + .5) * spots.length / LANDMARKS.length)] })).filter((m) => m.x != null);
-    const free = (x, y, gap) => clear(x, y, gap) && marks.every((m) => (m.x - x) ** 2 + (m.y - 40 - y) ** 2 > (75 * m.scale) ** 2);
     for (let k = 0; k < L * 40; k++) {
       const x = R() * (W + 2 * X0) - X0, y = R() * H, r = 12 + R() * 16;
-      if (free(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, big: R() < .5, rot: R() * 360 });
+      if (clear(x, y, 60 + r) && !(Math.abs(y - (H - BOTTOM)) < 40 && Math.abs(x - pts[0].x) < 80)) trees.push({ x, y, r, big: R() < .5, rot: R() * 360 });
     }
     const petals = ['#ff7aa8', '#ffffff', '#b07cff', '#ffa23a', '#ffd23f', '#ff5a5a'];
     for (let k = 0; k < L * 26; k++) {
       const x = R() * (W + 2 * X0) - X0, y = R() * H;
-      if (free(x, y, 52)) flowers.push({ x, y, c: petals[(R() * petals.length) | 0], n: 3 + ((R() * 4) | 0) });
+      if (clear(x, y, 52)) flowers.push({ x, y, c: petals[(R() * petals.length) | 0], n: 3 + ((R() * 4) | 0) });
     }
     for (let k = 0; k < L / 1.5; k++) {
       const x = R() * (W + 2 * X0) - X0, y = R() * H, rx = 30 + R() * 26;
-      if (free(x, y, 70 + rx)) ponds.push({ x, y, rx, ry: rx * (.55 + R() * .2) });
+      if (clear(x, y, 70 + rx)) ponds.push({ x, y, rx, ry: rx * (.55 + R() * .2) });
     }
-    for (let k = 0; k < L * 8; k++) { const x = R() * (W + 2 * X0) - X0, y = R() * H; if (free(x, y, 50)) rocks.push({ x, y, r: 3 + R() * 5 }); }
-    return { trees, flowers, ponds, rocks, marks };
+    for (let k = 0; k < L * 8; k++) { const x = R() * (W + 2 * X0) - X0, y = R() * H; if (clear(x, y, 50)) rocks.push({ x, y, r: 3 + R() * 5 }); }
+    return { trees, flowers, ponds, rocks };
   }, [L, H, pts]);
 
   // Car rests just before the next level; after a fresh pass it drives there from the old spot.
@@ -126,7 +115,7 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
     if (!fresh) return;
     let raf, t0;
     const from = driveFrom - .45;
-    sound.engine(1800);
+    sound.engine();
     const step = (now) => {
       t0 ??= now;
       const k = Math.min((now - t0) / 1800, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -177,7 +166,6 @@ export default function RoadMap({ topics, progress, driveFrom, iconUrl, onPlay, 
           })())}
 
           {scenery.trees.map((t, k) => <Tree key={k} {...t} />)}
-          {scenery.marks.map((m) => <Landmark key={m.name} {...m} />)}
 
           {levels.map((lv, i) => {
             // sign goes on the roomier side of the road
