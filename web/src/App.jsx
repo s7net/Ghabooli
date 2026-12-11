@@ -66,7 +66,7 @@ export default function App() {
 
   return (
     <>
-      <header className="bar">
+      {screen !== 'home' && <header className="bar">
         <div className="bar-inner">
           {screen === 'question' ? (
             <>
@@ -77,7 +77,7 @@ export default function App() {
           ) : <h1 className="brand">قبولی</h1>}
         </div>
         {screen === 'question' && <Road run={run} />}
-      </header>
+      </header>}
 
       <main className="shell" aria-live="polite">
         {screen === 'home' && <Home onStart={start} />}
@@ -106,6 +106,19 @@ function Road({ run, now = true }) {
   );
 }
 
+function Wheel() {
+  return (
+    <svg className="wheel" viewBox="0 0 200 200" aria-hidden="true">
+      <circle className="rim" cx="100" cy="100" r="82" />
+      <circle className="grip" cx="100" cy="100" r="82" />
+      <path className="spoke" d="M20 92 Q100 74 180 92 L180 114 Q100 100 20 114Z" />
+      <path className="spoke" d="M86 110 L114 110 L122 182 L78 182Z" />
+      <circle className="hub" cx="100" cy="104" r="30" />
+      <circle className="badge" cx="100" cy="104" r="11" />
+    </svg>
+  );
+}
+
 function Home({ onStart }) {
   const modes = [
     { mode: 'exam', code: 1010, title: 'آزمون کامل', sub: `${fa(EXAM.count)} سؤال، ${fa(EXAM.minutes)} دقیقه، مثل روز امتحان`, primary: true },
@@ -114,11 +127,12 @@ function Home({ onStart }) {
   ];
   return (
     <section className="home">
-      <div className="hero-signs" aria-hidden="true">
-        {[1013, 1500, 3933].map((c) => <div className="tile" key={c}><img src={byCode(c)} alt="" /></div>)}
+      <div className="hero">
+        <p className="name">قبولی</p>
+        <Wheel />
+        <h2>آیین‌نامه رو بفهم، حفظ نکن.</h2>
+        <p className="lead">هر سؤال جدا میاد. جواب که دادی، با زبان ساده می‌گیم چرا درسته.</p>
       </div>
-      <h2>آیین‌نامه رو بفهم، حفظ نکن.</h2>
-      <p className="lead">هر سؤال جدا میاد. جواب که دادی، با زبان ساده می‌گیم چرا درسته؛ این‌طوری تابلویی که تا حالا ندیدی رو هم می‌تونی بخونی.</p>
       <div className="modes">
         {modes.map((m) => (
           <button key={m.mode} className={`mode ${m.primary ? 'primary' : ''}`} onClick={() => onStart(m.mode)}>
