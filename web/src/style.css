@@ -648,3 +648,19 @@ button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-icon-bu
 .faq { width: 100%; border-top: 1px solid var(--outline-variant); padding: 10px 0 2px; }
 .faq summary { cursor: pointer; font-weight: 800; }
 .faq p { margin: 8px 0 4px; color: var(--on-surface-variant); }
+
+/* ---------- the app's own confirm box ---------- */
+.ask { border: 0; padding: 0; border-radius: 28px; background: var(--surface); color: var(--on-surface); width: min(400px, calc(100vw - 32px)); box-shadow: 0 24px 60px #0004; }
+.ask::backdrop { background: #17150fc4; }
+.ask[open] { animation: ask-in .22s var(--emphasized, ease-out); }
+@keyframes ask-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.ask-in { padding: 24px 22px 18px; display: grid; gap: 10px; }
+.ask h2 { margin: 0; font-size: 1.2rem; font-weight: 900; }
+.ask p { margin: 0 0 8px; line-height: 1.85; color: var(--on-surface-variant); }
+.ask-row { display: flex; gap: 8px; }
+.ask-row > * { flex: 1; height: 50px; }
+.ask md-filled-button.danger { --md-filled-button-container-color: #b3261e; --md-filled-button-label-text-color: #fff; --md-filled-button-hover-label-text-color: #fff; --md-filled-button-focus-label-text-color: #fff; --md-filled-button-pressed-label-text-color: #fff; }
+@media (prefers-reduced-motion: reduce) { .ask[open] { animation: none; } }
+
+/* small print: never cut off at the bottom of the window */
+.shell.s-home { padding-bottom: 40px; }

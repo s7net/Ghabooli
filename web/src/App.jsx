@@ -10,6 +10,7 @@ import Scene from './Scene.jsx';
 import { Cards, Junction, Library, Licence, Ready, Support } from './Extras.jsx';
 import RoadMap from './RoadMap.jsx';
 import * as sound from './sound.js';
+import { Dialogs, ask } from './dialog.jsx';
 
 const crops = import.meta.glob('../../data/signs/inso_crops/*.png', { eager: true, query: '?url', import: 'default' });
 const img = (s) => crops[`../../data/signs/${s.image}`];
@@ -210,7 +211,8 @@ export default function App() {
   };
   const finish = () => {
     const open = run.qs.length - run.answers.filter((a) => a != null).length;
-    if (confirm(open ? `${fa(open)} سؤال رو جواب ندادی و غلط حساب می‌شه. آزمون تموم بشه؟` : 'آزمون تموم بشه و نتیجه رو ببینی؟')) setDone(true);
+    ask(open ? `${fa(open)} سؤال رو جواب ندادی و غلط حساب می‌شه.` : 'به همه‌ی سؤال‌ها جواب دادی. نتیجه رو ببینی؟',
+      { title: 'آزمون تموم بشه؟', ok: 'پایان آزمون', cancel: 'برگرد به سؤال‌ها' }).then((y) => y && setDone(true));
   };
   // an exam is marked once it ends (by the button or the clock): progress learns from every answer at that point
   useEffect(() => {
@@ -227,8 +229,9 @@ export default function App() {
     start('level', levelSet(l, signs), l);
   };
   const playStage = (n) => { setRun(stageRun(n)); setDone(false); setFixed(false); };
-  const leave = () => {
-    if (run?.mode === 'exam' && !done && run.answers.length && !confirm('آزمون نیمه‌کاره می‌مونه و نتیجه‌ای ثبت نمی‌شه. خارج می‌شی؟')) return;
+  const leave = async () => {
+    if (run?.mode === 'exam' && !done && run.answers.length
+      && !(await ask('آزمون نیمه‌کاره می‌مونه و نتیجه‌ای ازش ثبت نمی‌شه.', { title: 'از آزمون خارج می‌شی؟', ok: 'خروج', cancel: 'ادامه‌ی آزمون' }))) return;
     if (run?.mode === 'topic') setView('ready');
     if (run?.stage != null) setView('scenes');
     if (run?.level) { setDriveFrom(run.level.id); setView('road'); }
@@ -272,7 +275,7 @@ export default function App() {
               <span className="count">سؤال {fa(run.i + 1)} از {fa(run.qs.length)}</span>
               {run.i > 0 && run.mode !== 'mistakes' && (
                 <md-icon-button className="restart" aria-label="شروع دوباره از سؤال اول" title="شروع دوباره"
-                  onClick={() => confirm('این دور از اول شروع بشه؟ جواب‌های این دور پاک می‌شه.') && (run.level ? playLevel(run.level, true) : run.stage != null ? playStage(run.stage) : run.mode === 'topic' ? start('topic', topicSet(run.topic)) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
+                  onClick={async () => (await ask('جواب‌هایی که توی این دور دادی پاک می‌شه.', { title: 'از اول شروع بشه؟', ok: 'از اول', cancel: 'ادامه' })) && (run.level ? playLevel(run.level, true) : run.stage != null ? playStage(run.stage) : run.mode === 'topic' ? start('topic', topicSet(run.topic)) : start(run.mode))}><Svg d={Icon.restart} /></md-icon-button>
               )}
               {run.timed && <span className={`clock ${left <= 60 ? 'low' : ''}`} aria-label="زمان باقی‌مانده" role="timer">{fa(Math.floor(left / 60))}:{fa(String(left % 60).padStart(2, '0'))}</span>}
               {run.timed && <span className="sr" aria-live="assertive">{left <= 60 && left > 55 ? 'فقط یک دقیقه مونده' : ''}</span>}
@@ -303,6 +306,7 @@ export default function App() {
           onNext={run.stage != null && run.stage < SCENE_STAGES.length - 1 ? () => playStage(run.stage + 1) : null} />}
       </main>
 
+      <Dialogs />
       {screen === 'question' && (learned || blind) && (
         <div className="dock"><div className="dock-inner">
           {blind ? <ExamControls run={run} onGo={go} onFinish={finish} /> : <md-filled-button onClick={next}>{last ? 'دیدن نتیجه' : 'سؤال بعد'}</md-filled-button>}
@@ -439,7 +443,7 @@ function Settings({ onSupport }) {
         <button onClick={toggleBig} aria-pressed={big}>{big ? 'متن معمولی' : 'متن بزرگ‌تر'}</button>
         <button onClick={onSupport}>پشتیبانی و بازیابی</button>
       </div>
-      <p className="fine">قبولی یک اپ آموزشی مستقله و ربطی به پلیس راهور نداره. سؤال‌ها از متن آیین‌نامه راهنمایی و رانندگی و تابلوهای استاندارد ملی ۱۴۸۱۵-۱ ساخته شدن، نه از بانک سؤال رسمی.</p>
+      <p className="fine">قبولی اپ آموزشی مستقلیه و ربطی به پلیس راهور نداره. سؤال‌ها از متن آیین‌نامه و تابلوهای استاندارد ملی ساخته شدن، نه بانک سؤال رسمی.</p>
     </footer>
   );
 }

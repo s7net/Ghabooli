@@ -43,6 +43,16 @@ export function sceneQuestion(sc) {
   const order = shuffle([0, 1, 2, 3]);
   return { kind: 'scene', id: sc.id, scene: sc, text: sc.text, opts: order.map((i) => sc.opts[i]), answer: order.indexOf(sc.answer), why: sc.why, ref: sc.ref };
 }
+// seeded random, so the daily challenge is the same for everyone on the same day
+const seeded = (str) => { let h = 1779033703; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+export function dailySet(day, signs, rules) {
+  const R = seeded(day), pick = (a, n) => { const c = a.slice(), out = []; while (out.length < n) out.push(c.splice((R() * c.length) | 0, 1)[0]); return out; };
+  return [
+    ...pick(signs, 3).map((x, i) => signQuestion(x, signs, i === 2)),
+    ...pick(rules, 1).map(ruleQuestion),
+    sceneQuestion(pick(SCENES, 1)[0]),
+  ];
+}
 export const stageSet = (n) => shuffle(SCENE_STAGES[n].scenes).map(sceneQuestion);
 
 // miss = { signs: [code], rules: [question text], scenes: [id] }: what is due for review
@@ -129,6 +139,8 @@ export function buildRoad(signs, rules) {
     const chunks = levelChunks(t.items, t.kind === 'rule' ? 10 : 16);
     topics.push({ ...t, levels: chunks.map((items, k) => ({
       id: n++, items, kind: t.kind,
+      // the last level of a topic is its final test: it also brings back 4 questions from the topic's earlier levels
+      ...(k === chunks.length - 1 && k > 0 ? { boss: true, review: shuffle(chunks.slice(0, k).flat()).slice(0, 4) } : {}),
       name: base, nth: (seen[base] = (seen[base] || 0) + 1),
       // the sign that marks this level on the road: its first sign, or one tied to the rule topic
       icon: t.kind === 'sign' ? items[0].code : t.signs[k % t.signs.length],
@@ -140,11 +152,9 @@ export function buildRoad(signs, rules) {
 }
 
 export function levelSet(level, signs) {
-  if (level.kind === 'rule') return level.items.map(ruleQuestion);
+  if (level.kind === 'rule') return [...level.items, ...(level.review || [])].map(ruleQuestion);
   // name → picture is easier than picture → name, so the second half of a level asks the harder way round.
-  return level.items.map((s, i) => {
-    return signQuestion(s, signs, i >= level.items.length / 2);
-  });
+  return [...level.items.map((s, i) => signQuestion(s, signs, i >= level.items.length / 2)), ...(level.review || []).map((s) => signQuestion(s, signs, true))];
 }
 
 export const stars = (right, total) => (right === total ? 3 : right >= total - 1 ? 2 : right / total >= 0.7 ? 1 : 0);

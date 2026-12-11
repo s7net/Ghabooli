@@ -37,9 +37,9 @@ test('streak grows on consecutive days and resets after a gap', () => {
   assert.equal(streak(t0).n, 1);
   touchStreak(t0 + DAY);
   assert.equal(streak(t0 + DAY).n, 2);
-  assert.equal(streak(t0 + 3 * DAY).n, 0, 'a skipped day breaks it');
-  touchStreak(t0 + 3 * DAY);
-  assert.deepEqual([streak(t0 + 3 * DAY).n, streak(t0 + 3 * DAY).best], [1, 2]);
+  assert.equal(streak(t0 + 4 * DAY).n, 0, 'two skipped days break it');
+  touchStreak(t0 + 4 * DAY);
+  assert.deepEqual([streak(t0 + 4 * DAY).n, streak(t0 + 4 * DAY).best], [1, 2]);
 });
 
 test('readiness weighs accuracy by how much of each topic was practised', () => {
@@ -97,4 +97,16 @@ test('reset and restore can be undone', async () => {
   localStorage.clear();
   restore(file);
   assert.equal(answeredToday(), 1);
+});
+
+test('one skipped day a week keeps the streak', async () => {
+  const { touchStreak, streak } = await import('./progress.js');
+  localStorage.clear();
+  const d = (n) => t0 + n * DAY;
+  touchStreak(d(0)); touchStreak(d(1));
+  assert.equal(streak(d(3)).n, 2);          // skipped day 2: still alive, the free day is unused
+  touchStreak(d(3));
+  assert.equal(streak(d(3)).n, 3);
+  assert.equal(streak(d(3)).freeze, false);  // used this week
+  assert.equal(streak(d(6)).n, 0);           // two missed days in a row end it
 });

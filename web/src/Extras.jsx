@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle } from './questions.js';
 import { FULL, backup, due, readiness, restore, undo, undoInfo } from './progress.js';
 import Scene from './Scene.jsx';
+import { ask } from './dialog.jsx';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR', { useGrouping: false });
 const BACK = 'M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6Z'; // points right: "back" in RTL
@@ -152,7 +153,7 @@ export function Ready({ topics, onBack, onStart, onTopic, onReset }) {
         <md-filled-tonal-button onClick={() => onStart('quick')}>آزمون سریع</md-filled-tonal-button>
         <md-filled-button onClick={() => onStart('exam')}>آزمون کامل</md-filled-button>
       </div>
-      <button className="x-danger" onClick={() => confirm('همه‌ی پیشرفتت پاک بشه؟ ستاره‌ها، مرور امروز و آمار موضوع‌ها از بین می‌رن و برنمی‌گردن.') && onReset()}>پاک کردن همه‌ی پیشرفت</button>
+      <button className="x-danger" onClick={async () => (await ask('ستاره‌ها، مرور امروز، کلکسیون و آمار موضوع‌ها پاک می‌شن. تا بعدی می‌تونی از «پشتیبانی و بازیابی» برش گردونی.', { title: 'همه‌ی پیشرفتت پاک بشه؟', ok: 'پاک کن', cancel: 'نه', danger: true })) && onReset()}>پاک کردن همه‌ی پیشرفت</button>
     </section>
   );
 }
@@ -292,8 +293,8 @@ export function Support({ onBack }) {
     try { restore(JSON.parse(await f.text())); reloadHome(); }
     catch { say('این فایل پشتیبان قبولی نیست. فایلی رو انتخاب کن که از بخش «پشتیبان‌گیری» گرفتی.'); }
   };
-  const doUndo = () => {
-    if (!confirm('پیشرفت برگرده به قبل از آخرین پاک کردن یا برگردوندن؟')) return;
+  const doUndo = async () => {
+    if (!(await ask('پیشرفت فعلی جای خودش رو به نسخه‌ی قبلی می‌ده.', { title: 'برگرده به قبل؟', ok: 'برگرد', cancel: 'نه' }))) return;
     try { undo(); reloadHome(); } catch { setUndoAt(null); say('نسخه‌ی قبلی قابل خوندن نبود.'); }
   };
   const keep = async () => {

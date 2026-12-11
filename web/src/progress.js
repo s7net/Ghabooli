@@ -45,10 +45,15 @@ export const reviewSize = () => Object.keys(loadSrs()).length;
 
 // ---- daily streak ----
 const STREAK_KEY = 'ghabooli.streak';
+// one missed day a week is forgiven, so a single busy day doesn't wipe a long run
+const weekOf = (t) => Math.floor(startOfDay(t) / (7 * DAY));
+const canFreeze = (s, now) => s.froze !== weekOf(now);
 export function touchStreak(now = Date.now()) {
   const s = read(STREAK_KEY, { last: null, n: 0, best: 0 }), today = dayKey(now), yesterday = dayKey(now - DAY);
   if (s.last === today) return s;
-  s.n = s.last === yesterday ? s.n + 1 : 1;
+  const skipped = s.last === dayKey(now - 2 * DAY) && canFreeze(s, now);
+  if (skipped) s.froze = weekOf(now);
+  s.n = s.last === yesterday || skipped ? s.n + 1 : 1;
   s.best = Math.max(s.best, s.n);
   s.last = today;
   write(STREAK_KEY, s);
@@ -56,8 +61,8 @@ export function touchStreak(now = Date.now()) {
 }
 export function streak(now = Date.now()) {
   const s = read(STREAK_KEY, { last: null, n: 0, best: 0 });
-  const alive = s.last === dayKey(now) || s.last === dayKey(now - DAY); // still alive until a full day is skipped
-  return { n: alive ? s.n : 0, today: s.last === dayKey(now), best: s.best };
+  const alive = s.last === dayKey(now) || s.last === dayKey(now - DAY) || (s.last === dayKey(now - 2 * DAY) && canFreeze(s, now));
+  return { n: alive ? s.n : 0, today: s.last === dayKey(now), best: s.best, freeze: canFreeze(s, now) };
 }
 
 // ---- per-topic accuracy, for "how ready am I" ----
@@ -112,3 +117,21 @@ export function undo() {
 export const GOALS = [10, 20, 40];
 export const goal = () => Number(localStorage.getItem('ghabooli.goal')) || 20;
 export const setGoal = (n) => localStorage.setItem('ghabooli.goal', String(n));
+
+// ---- sign collection: a sign is collected the first time it is answered right ----
+const SEEN_KEY = 'ghabooli.seen';
+export const seen = () => read(SEEN_KEY, null);
+export function collect(code, now = Date.now()) { const s = seen() || {}; if (!s[code]) { s[code] = now; write(SEEN_KEY, s); } }
+export const seedSeen = (codes) => { if (!seen()) write(SEEN_KEY, Object.fromEntries(codes.map((c) => [c, 1]))); };
+
+// ---- daily challenge: one short round a day, the same questions for everyone ----
+const DAILY_KEY = 'ghabooli.daily';
+export const today = dayKey;
+export const dailyResult = (d = dayKey()) => read(DAILY_KEY, {})[d] || null;
+export function saveDaily(marks, d = dayKey()) { const s = read(DAILY_KEY, {}); if (!s[d]) { s[d] = marks; write(DAILY_KEY, s); } }
+export const dailyCount = () => Object.keys(read(DAILY_KEY, {})).length;
+
+// ---- personal bests ----
+const BESTS_KEY = 'ghabooli.bests';
+export const bests = () => read(BESTS_KEY, { combo: 0, exam: 0, examsPassed: 0 });
+export function noteBest(k, v, add = false) { const b = bests(); b[k] = add ? (b[k] || 0) + v : Math.max(b[k] || 0, v); write(BESTS_KEY, b); }
