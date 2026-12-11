@@ -72,21 +72,54 @@ const Svg = ({ d, className }) => <svg viewBox="0 0 24 24" className={className}
 const SESSION_KEY = 'ghabooli.session';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || {}; } catch { return {}; } })();
 
+// Each screen has a shareable address: /, /road, /level/5, /exam, /mistakes
+const LEVELS = road.flatMap((t) => t.levels);
+const newRun = (mode, set, level = null) => ({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
+export const pathOf = (run, view) => (!run ? (view === 'road' ? '/road' : '/') : run.level ? `/level/${run.level.id + 1}` : `/${run.mode}`);
+const fresh = (run, view = 'home') => ({ run, view, left: EXAM.minutes * 60, done: false, fixed: false });
+// the state for an address; keeps the current run when it already matches
+function stateFor(path, cur) {
+  if (cur.run && pathOf(cur.run) === path) return cur;
+  const lv = path.match(/^\/level\/(\d+)$/), l = lv && LEVELS[lv[1] - 1];
+  if (l) return fresh(newRun('level', levelSet(l, signs), l));
+  if (path === '/exam') return fresh(newRun('exam'));
+  if (path === '/mistakes' && missCount(loadMiss())) return fresh(newRun('mistakes'));
+  return fresh(null, path === '/road' ? 'road' : 'home');
+}
+const init = stateFor(location.pathname, saved);
+history.replaceState(null, '', pathOf(init.run, init.view));
+
 export default function App() {
-  const [run, setRun] = useState(saved.run ?? null); // { mode, qs, i, answers, timed }
-  const [left, setLeft] = useState(saved.left ?? 0);
-  const [done, setDone] = useState(saved.done ?? false);
-  const [fixed, setFixed] = useState(saved.fixed ?? false); // re-answered correctly in the retry step
+  const [run, setRun] = useState(init.run); // { mode, qs, i, answers, timed }
+  const [left, setLeft] = useState(init.left);
+  const [done, setDone] = useState(init.done);
+  const [fixed, setFixed] = useState(init.fixed); // re-answered correctly in the retry step
   const [miss, setMiss] = useState(loadMiss);
-  const [view, setView] = useState(saved.view ?? 'home'); // 'home' | 'road' when no run is active
+  const [view, setView] = useState(init.view); // 'home' | 'road' when no run is active
   const [prog, setProg] = useState(loadRoad);
   const [driveFrom, setDriveFrom] = useState(null); // level the car drives from after a pass
 
   const start = (mode, set, level = null) => {
-    setRun({ mode, level, qs: set || buildSet(mode, signs, rules, loadMiss()), i: 0, answers: [], timed: mode === 'exam' });
+    setRun(newRun(mode, set, level));
     setLeft(EXAM.minutes * 60);
     setDone(false);
   };
+
+  // address bar follows the screen; leaving a run replaces its entry so Back doesn't restart it
+  const path = pathOf(run, view), prevRun = useRef(run);
+  useEffect(() => {
+    if (path !== location.pathname) history[prevRun.current && !run ? 'replaceState' : 'pushState'](null, '', path);
+    prevRun.current = run;
+  }, [path]);
+  useEffect(() => {
+    const onPop = () => {
+      const s = stateFor(location.pathname, { run, left, done, fixed, view });
+      if (run?.level && !s.run) setDriveFrom(run.level.id);
+      setRun(s.run); setLeft(s.left); setDone(s.done); setFixed(s.fixed); setView(s.view);
+    };
+    addEventListener('popstate', onPop);
+    return () => removeEventListener('popstate', onPop);
+  });
 
   useEffect(() => {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ run, left, done, fixed, view }));
