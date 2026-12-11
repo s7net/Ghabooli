@@ -397,6 +397,10 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .hero .name { font-size: 3.2rem; }
   .hero .slogan { font-size: 1.25rem; }
   .hero-tools { justify-content: center; }
+  /* settings and small print: one quiet row under both columns */
+  .home > .settings { grid-column: 1 / -1; margin: 4px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; text-align: start; }
+  .home > .settings .fine { margin: 0; max-width: 58ch; }
+  .home > .settings .set-row { flex: none; }
   .home .modes { margin: 0; align-content: center; gap: 14px; }
   .mode { padding: 22px; border-radius: 32px; }
   .mode.primary { padding: 28px 22px; }
