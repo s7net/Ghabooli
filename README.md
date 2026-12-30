@@ -54,4 +54,6 @@ cd android && ./gradlew assembleDebug      # app/build/outputs/apk/debug/app-deb
 
 قبولی اپ آموزشی مستقله و هیچ ربطی به پلیس راهور نداره.
 
+ساخته‌ی [امیرحسین سلیمانی (s7net)](https://s7net.ir/fa/).
+
 </div>
