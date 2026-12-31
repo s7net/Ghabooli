@@ -477,7 +477,7 @@ function Settings({ onSupport }) {
         <button onClick={onSupport}>پشتیبانی و بازیابی</button>
       </div>
       <p className="fine">قبولی اپ آموزشی مستقلیه و ربطی به پلیس راهور نداره. سؤال‌ها از متن آیین‌نامه و تابلوهای استاندارد ملی ساخته شدن، نه بانک سؤال رسمی.</p>
-      <p className="fine credit">ساخته‌ی <a href="https://s7net.ir/fa/" target="_blank" rel="noopener">امیرحسین سلیمانی</a></p>
+      <p className="fine credit"><a href="https://s7net.ir/fa/" target="_blank" rel="noopener">امیرحسین سلیمانی</a></p>
     </footer>
   );
 }
