@@ -405,6 +405,7 @@ md-icon-button svg { width: 24px; height: 24px; fill: currentColor; }
   .home > .settings { grid-column: 1 / -1; margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: center; text-align: start; }
   .home > .settings .set-row { justify-content: center; }
   .home > .settings .fine { margin: 0; max-width: 58ch; }
+  .home > .settings .credit { grid-column: 1 / -1; justify-self: center; }
   .home .modes { margin: 0; align-content: center; gap: 14px; }
   .mode { padding: 22px; border-radius: 32px; }
   .mode.primary { padding: 28px 22px; }
@@ -583,6 +584,8 @@ button, md-filled-button, md-filled-tonal-button, md-outlined-button, md-icon-bu
 .set-row button:focus-visible, .x-danger:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .set-msg { margin: 0; font-size: .9rem; color: var(--on-surface); }
 .fine { margin: 6px 0 0; max-width: 52ch; font-size: .8rem; line-height: 1.8; color: var(--on-surface-variant); }
+.credit a { color: var(--on-surface); font-weight: 800; text-decoration: none; }
+.credit a:hover { text-decoration: underline; }
 .x-danger { display: block; margin: 28px auto 0; color: #b3261e; }
 
 .src a { margin-inline-start: 10px; color: inherit; font-weight: 700; }
